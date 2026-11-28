@@ -4,4 +4,17 @@
   <PropertyGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">
     <RunAOTCompilation>false</RunAOTCompilation>
   </PropertyGroup>
+
+    <!--
+      Set an explicit android RID so the SDK's RuntimeIdentifierInference doesn't default PublishRuntimeIdentifier
+      to the host RID (win-x64), which would append a non-existent Microsoft.NETCore.App.Runtime.Mono.win-x64
+      package to the restore graph (NU1102). Without this, the head has no singular RuntimeIdentifier setter
+      for the android TFM, and the SDK falls back to the host RID.
+
+      For full list of possible android RuntimeIdentifier see https://learn.microsoft.com/en-us/dotnet/core/rid-catalog#android-rids
+      Adjust as needs arise. We do not support android-x86. Unclear if we need x64 for emulators or arm for older devices. 
+      -->
+  <PropertyGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">
+    <RuntimeIdentifier>android-arm64</RuntimeIdentifier>
+  </PropertyGroup>
 </Project>
