@@ -5,11 +5,8 @@
         Does not define the EnabledTargetFrameworks, which are used to build the project.
      -->
     <PropertyGroup>
-        <!-- See https://github.com/CommunityToolkit/Tooling-Windows-Submodule/pull/235#issuecomment-2530131559 -->
-        <UwpTargetFrameworks Condition="'$(UwpTargetFrameworks)' == '' AND '$(BuildingInsideVisualStudio)' == 'true'">uap10.0.17763;</UwpTargetFrameworks>
-
-        <!-- We also include 'net9.0-windows10.0.26100.0' explicitly for UWP as a workaround for https://github.com/CommunityToolkit/Tooling-Windows-Submodule/issues/238 -->
-        <UwpTargetFrameworks Condition="'$(UwpTargetFrameworks)' == '' AND '$(BuildingInsideVisualStudio)' != 'true'">uap10.0.17763;net8.0-windows10.0.26100.0;net9.0-windows10.0.26100.0;</UwpTargetFrameworks>
+        <!-- UWP and the Windows App SDK share the same TFMs. The UWP heads always use the first one (see Head.Uwp.props) -->
+        <UwpTargetFrameworks Condition="'$(UwpTargetFrameworks)' == ''">net9.0-windows10.0.26100.0;net8.0-windows10.0.26100.0;</UwpTargetFrameworks>
         <WinAppSdkTargetFrameworks Condition="'$(WinAppSdkTargetFrameworks)' == ''">net9.0-windows10.0.26100.0;net8.0-windows10.0.26100.0;</WinAppSdkTargetFrameworks>
         
         <WasmHeadTargetFramework Condition="'$(WasmHeadTargetFramework)' == ''">net9.0;</WasmHeadTargetFramework>

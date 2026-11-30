@@ -1,17 +1,43 @@
 <Project>
   <PropertyGroup>
     <DependencyVariant>Uwp</DependencyVariant>
+    <UnitTestPlatformVersion Condition="'$(UnitTestPlatformVersion)' == ''">$(VisualStudioVersion)</UnitTestPlatformVersion>
+
+    <!-- UWP on modern .NET is only supported starting from MSTest 3.11 -->
+    <MSTestVersion Condition="'$(MSTestVersion)' == ''">3.11.1</MSTestVersion>
+    <VSTestVersion Condition="'$(VSTestVersion)' == ''">18.9.0</VSTestVersion>
+
+    <!-- Component tests are written against MSTest 2.x, so don't enforce the newer analyzer rules -->
+    <MSTestAnalysisMode>None</MSTestAnalysisMode>
   </PropertyGroup>
   <Import Project="$(MSBuildThisFileDirectory)\Tests.Head.props"/>
   <Import Project="$(MSBuildThisFileDirectory)\Head.Uwp.props" />
 
-  <!-- Workaround as discussed https://github.com/unoplatform/uno/discussions/5007 for https://developercommunity.visualstudio.com/t/HasSharedItems-is-explicitly-set-to-em/10016046 -->
+  <!-- UWP apps can't use the shared .NET runtime, so the test host is always self-contained -->
   <PropertyGroup>
-    <SynthesizeLinkMetadata>true</SynthesizeLinkMetadata>
-    <UseDotNetNativeToolchain>false</UseDotNetNativeToolchain>
+    <SelfContained>true</SelfContained>
   </PropertyGroup>
 
   <ItemGroup>
     <SDKReference Include="TestPlatform.Universal, Version=$(UnitTestPlatformVersion)" />
+
+    <!-- An AppContainer test host cannot monitor its parent VSTest process -->
+    <RuntimeHostConfigurationOption Include="MSTest.EnableParentProcessQuery" Value="false" Trim="true" />
+
+    <PackageReference Include="Microsoft.TestPlatform.ObjectModel" Version="$(VSTestVersion)" ExcludeAssets="runtime" />
+    <PackageReference Include="Microsoft.TestPlatform.TestHost" Version="$(VSTestVersion)">
+      <ExcludeAssets>build</ExcludeAssets>
+    </PackageReference>
   </ItemGroup>
+
+  <ItemGroup>
+    <ProjectCapability Include="TestContainer" />
+  </ItemGroup>
+
+  <!-- Use the test platform runtime from NuGet, instead of the one from the 'TestPlatform.Universal' SDK -->
+  <Target Name="UseNuGetTestPlatformRuntime" BeforeTargets="SDKRedistOutputGroup">
+    <ItemGroup>
+      <ResolvedRedistFiles Remove="$(MSBuildProgramFiles32)\Microsoft SDKs\Windows Kits\10\ExtensionSDKs\TestPlatform.Universal\$(UnitTestPlatformVersion)\Redist\**\*" />
+    </ItemGroup>
+  </Target>
 </Project>

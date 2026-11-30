@@ -126,9 +126,6 @@ public partial class TitleBar : Control
 
     private void Configure()
     {
-#if WINDOWS_UWP && !HAS_UNO
-        SetUWPTitleBar();
-#endif
 #if WINDOWS_WINAPPSDK
     SetWASDKTitleBar();
 #endif
@@ -136,9 +133,6 @@ public partial class TitleBar : Control
 
     public void Reset()
     {
-#if WINDOWS_UWP && !HAS_UNO
-        ResetUWPTitleBar();
-#endif
 #if WINDOWS_WINAPPSDK
         ResetWASDKTitleBar();
 #endif

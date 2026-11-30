@@ -100,11 +100,7 @@ public sealed partial class AppLoadingView : Page
     {
         DispatcherQueue.GetForCurrentThread().TryEnqueue(() =>
         {
-#if !NETFX_CORE
             Frame.Navigate(type, param);
-#else
-            Frame.NavigateToType(type, param, new FrameNavigationOptions { IsNavigationStackEnabled = false });
-#endif
         });
     }
 

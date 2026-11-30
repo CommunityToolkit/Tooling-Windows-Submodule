@@ -25,9 +25,9 @@ The solution includes many projects but is not as complicated as you might first
 
 The `Labs Dependencies` folder can be ignored. The projects it contains are referenced in other projects and you should not change anything here.
 
-The `Platforms` folder contains projects that host your sample(s) on different platforms. Run any of these projects to see your sample running inside a UWP, WASM, or WinAppSdk/WinUI3 app. Again, you shouldn't modify anything in these projects.
+The `Platforms` folder contains projects that host your sample(s) on different platforms. Run any of these projects to see your sample running inside a WASM or WinAppSdk/WinUI3 app. Again, you shouldn't modify anything in these projects.
 
-The `Tests` folder contains projects used to run the tests on different platforms UWP or WinAppSDK. Again, you shouldn't modify anything in these projects. Details of where to create tests for the code in the experiment are below.
+The `Tests` folder contains projects used to run the tests on different platforms (UWP on .NET 9+ or WinAppSDK). Again, you shouldn't modify anything in these projects. Details of where to create tests for the code in the experiment are below.
 
 #### Where to add your code
 
