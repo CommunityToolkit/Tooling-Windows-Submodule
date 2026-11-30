@@ -1,0 +1,1 @@
+- Removing the !WINUI3 guard on the MarkdownTextBlock WASM polyfill would disable markdown rendering for WinUI 3 on WASM; this is an accepted known gap. (atlas://2026\October\10.27.2026\wct\tooling\uno,platform\version,upgrade\historical,pr,tooling,305\proceduralization\comments\7.2.2026,review\Copilot\11-thread.md L13, L15)

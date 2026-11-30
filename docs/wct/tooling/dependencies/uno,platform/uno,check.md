@@ -1,0 +1,2 @@
+- The WCT toolkit relies on uno-check as its single tool to define and install workloads. (atlas://2026\October\10.27.2026\wct\tooling\uno,platform\version,upgrade\historical,pr,tooling,305\proceduralization\comments\7.2.2026,review\Copilot\01-thread.md)
+- Prefer it over manually running `dotnet workload install` in CI workflows so workload definitions stay clean and easy to manage. (01-thread.md)

@@ -1,0 +1,1 @@
+- Do not copy-paste code that is designed to be used and reused modularly; import the shared source instead (atlas://2026\October\10.27.2026\wct\tooling\uno,platform\version,upgrade\historical,pr,tooling,305\proceduralization\comments\9.12.2026,review\Arlodotexe\21-thread.md L8)

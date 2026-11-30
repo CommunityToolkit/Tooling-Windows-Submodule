@@ -1,0 +1,1 @@
+- The WASDK TFM was bumped from 19041 to 26100 in tooling/316; content still targeting the 19041 TFM is superseded by #316 and picks it up when the branch merges with or rebases onto main (atlas://2026\October\10.27.2026\wct\tooling\uno,platform\version,upgrade\historical,pr,tooling,305\proceduralization\comments\9.12.2026,review\Arlodotexe\18-thread.md L8, L11)

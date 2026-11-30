@@ -1,0 +1,1 @@
+- Verify Uno Platform type-name capitalization on a dedicated pass before posting, because the Uno.UI capitalization mistake recurred across multiple comments and had to be called out repeatedly. "you've got some UNO.UI mistakes here. You need to get the capitalization correct." (operator,log.md L2017)

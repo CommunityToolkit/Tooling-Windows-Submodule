@@ -1,0 +1,3 @@
+- Uno 6 = the dependency object is an interface; Uno 7 = class-based, aligned with WinUI — "a true, consistent… correct statement" (atlas://2026\October\10.16.2026\wct\components\dependencypropertygenerator\new,improvement\dependency\uno,platform,support\pr,review,labs,823\operator,log.md L29-L56)
+- UWP is stuck on Uno5 — a Uno5/6/7 coverage gap (L510-L729)
+- Microsoft.UI.Xaml is the XAML namespace for UNO's WinUI API (L510-L729)

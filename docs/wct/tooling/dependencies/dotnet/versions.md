@@ -1,0 +1,1 @@
+- TODO net 8.0 framework references in the XAML test helper need updating at the .NET 10 upgrade; document if long-term maintained (atlas://2026\October\10.16.2026\wct\components\dependencypropertygenerator\new,improvement\dependency\uno,platform,support\pr,review,labs,823\operator,log.md L150-L231)
