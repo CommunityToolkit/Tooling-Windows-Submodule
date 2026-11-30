@@ -2,8 +2,5 @@
 	<ItemGroup>
 		<PackageReference Condition="'$(HasWinUI)' == 'true'" Include="Microsoft.UI.Xaml" Version="2.8.7" />
 		<PackageReference Include="Microsoft.Windows.CsWinRT" Version="2.2.0" PrivateAssets="all" />
-
-		<!-- Temp workaround until next Windows SDK servicing update -->
-		<PackageReference Condition="'$(HasWinUI)' == 'true'" Include="Microsoft.Windows.SDK.CPP" Version="10.0.26100.2454" PrivateAssets="all" />
 	</ItemGroup>
 </Project>
