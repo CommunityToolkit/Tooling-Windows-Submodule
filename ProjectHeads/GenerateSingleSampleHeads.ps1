@@ -4,7 +4,7 @@
 
 .DESCRIPTION
     This is used to centralize configuration and reduce duplication of copying these heads for every project.
-    This script also generates a solution for the project and will open Visual Studio.
+    This script also generates a solution (.slnx) for the project and will open it in Visual Studio.
 
 .PARAMETER componentPath
     Folder for the project to copy the project heads to.
@@ -19,7 +19,13 @@
   Specifies the WinUI major version to use when building an Uno head. Also decides the package id and dependency variant. The default value is '2'.
 
 .PARAMETER UseDiagnostics
-    Add extra diagnostic output to running slngen, such as a binlog, etc...
+    Print the contents of the generated solution file.
+
+.PARAMETER IncludeReferencedProjects
+    Also add the projects referenced by the component's projects to the solution. This is slow, as every project has to be evaluated with MSBuild.
+
+.PARAMETER Launch
+    Specifies whether to open the solution after generation (Windows only). Default is $true.
 
 .EXAMPLE
     C:\PS> .\GenerateSingleSampleHeads -componentPath components\testproj
@@ -42,10 +48,14 @@ Param (
     [Parameter(HelpMessage = "The path to the containing folder for a component where sample heads should be generated.")] 
     [string]$componentPath,
 
-    [Parameter(HelpMessage = "Add extra diagnostic output to slngen generator.")]
-    [switch]$UseDiagnostics = $false
+    [Parameter(HelpMessage = "Print the contents of the generated solution file.")]
+    [switch]$UseDiagnostics = $false,
+
+    [switch]$IncludeReferencedProjects = $false,
+
+    [bool]$Launch = $true
 )
 
 # Use & and a separate script path variable to avoid issues with parameter passing
 $scriptPath = "$PSScriptRoot/../GenerateSingleSolution.ps1"
-& $scriptPath -MultiTargets $MultiTargets -ExcludeMultiTargets $ExcludeMultiTargets -WinUIMajorVersion $WinUIMajorVersion -UseDiagnostics:$UseDiagnostics -componentPath $componentPath
+& $scriptPath -MultiTargets $MultiTargets -ExcludeMultiTargets $ExcludeMultiTargets -WinUIMajorVersion $WinUIMajorVersion -UseDiagnostics:$UseDiagnostics -IncludeReferencedProjects:$IncludeReferencedProjects -Launch $Launch -componentPath $componentPath
