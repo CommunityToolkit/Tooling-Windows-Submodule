@@ -8,12 +8,6 @@ using System.Runtime.InteropServices.WindowsRuntime;
 using Windows.Foundation.Collections;
 using CommunityToolkit.App.Shared.Pages;
 
-#if !WINAPPSDK
-using Windows.System;
-using Windows.UI.Xaml;
-using Windows.UI.Xaml.Controls;
-using Windows.UI.Xaml.Navigation;
-#else
 using DispatcherQueue = Microsoft.UI.Dispatching.DispatcherQueue;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -22,7 +16,6 @@ using Microsoft.UI.Xaml.Data;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Navigation;
-#endif
 
 namespace CommunityToolkit.App.Shared;
 

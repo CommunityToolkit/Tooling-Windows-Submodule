@@ -15,8 +15,6 @@ public sealed partial class App : Application
     // 'using static' will not work.
 #if WINUI3
     public static Microsoft.UI.Xaml.Window? currentWindow = Microsoft.UI.Xaml.Window.Current;
-#elif WINUI2
-    private static Windows.UI.Xaml.Window? currentWindow = Windows.UI.Xaml.Window.Current;
 #endif
 
     /// <summary>
@@ -61,10 +59,7 @@ public sealed partial class App : Application
         {
             rootFrame.NavigationFailed += OnNavigationFailed;
 
-#if !WINAPPSDK
-            if (e.PrelaunchActivated == false)
-#endif
-                rootFrame.Navigate(typeof(AppLoadingView), e.Arguments);
+            rootFrame.Navigate(typeof(AppLoadingView), e.Arguments);
         }
 
         // Ensure the current window is active

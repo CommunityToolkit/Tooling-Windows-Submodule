@@ -3,11 +3,7 @@
 // See the LICENSE file in the project root for more information.
 
 #if HAS_UNO
-    #if WINAPPSDK
     using ToolkitMTB = Microsoft.UI.Xaml.Controls.TextBlock;
-    #else
-    using ToolkitMTB = Windows.UI.Xaml.Controls.TextBlock;
-    #endif
 #else
     using ToolkitMTB = CommunityToolkit.WinUI.UI.Controls.MarkdownTextBlock;
 #endif

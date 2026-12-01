@@ -1,8 +1,0 @@
-<Project>
-  <PropertyGroup>
-    <!-- THIS AREA MODIFIED BY SCRIPTS -->
-    <PackageIdVariant>WinUI</PackageIdVariant>
-    <WinUIMajorVersion>3</WinUIMajorVersion>
-    <!-- END SCRIPT AREA -->
-  </PropertyGroup>
-</Project>

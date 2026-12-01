@@ -131,15 +131,14 @@ jobs:
     strategy:
       fail-fast: false # prevent one matrix pipeline from being cancelled if one fails, we want them all to run to completion.
       matrix:
-        winui: [2, 3]
-        multitarget: ['uwp', 'wasdk', 'wasm']
-        exclude:
-          # WinUI 2 not supported on wasdk
+        include:
+          # WinUI 2 is only supported on uwp, and WinUI 3 on wasdk and Uno
           - winui: 2
-            multitarget: wasdk
-          # WinUI 3 not supported on uwp
-          - winui: 3
             multitarget: uwp
+          - winui: 3
+            multitarget: wasdk
+          - winui: 3
+            multitarget: wasm
 
     env:
       HEADS_DIRECTORY: tooling/ProjectHeads

@@ -54,14 +54,11 @@
     -->
     <EnableXamlCompilerMismatchedTfmUnoWorkaround Condition="'$(EnableXamlCompilerMismatchedTfmUnoWorkaround)' == ''">true</EnableXamlCompilerMismatchedTfmUnoWorkaround>
 
-    <!--
-      This property is only for changing the version used by Uno.
-      Force the version to 2 for UWP and 3 for WinAppSDK.
-     -->
+    <!-- WinUI 2 is only supported on UWP, while WinUI 3 is used by WinAppSDK and Uno. -->
     <WinUIMajorVersion Condition="'$(IsUwp)' == 'true'">2</WinUIMajorVersion>
-    <WinUIMajorVersion Condition="'$(IsWinAppSdk)' == 'true'">3</WinUIMajorVersion>
+    <WinUIMajorVersion Condition="'$(IsWinAppSdk)' == 'true' OR '$(IsUno)' == 'true'">3</WinUIMajorVersion>
 
-    <HasWinUI Condition="'$(HasWinUI)' == '' AND '$(WinUIMajorVersion)' == '2' AND '$(HasWinUI2)' == 'false'">false</HasWinUI>
+    <HasWinUI Condition="'$(HasWinUI)' == '' AND '$(IsUwp)' == 'true' AND '$(HasWinUI2)' == 'false'">false</HasWinUI>
     <HasWinUI Condition="'$(HasWinUI)' == '' AND ('$(IsUwp)' == 'true' OR '$(IsWinAppSdk)' == 'true' OR '$(IsUno)' == 'true')">true</HasWinUI>
 
     <!-- Can be used to opt-out of the UWP XAML framework reference, if not needed -->
