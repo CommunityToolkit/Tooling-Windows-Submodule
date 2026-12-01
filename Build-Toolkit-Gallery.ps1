@@ -134,6 +134,16 @@ if ($Heads -eq 'all') {
   $Heads = @('Wasdk', 'Wasm', 'Tests.Uwp', 'Tests.Wasdk')
 }
 
+# Skip heads whose MultiTarget isn't enabled (e.g. the Windows App SDK heads when building with WinUI 2, which uses 'uwp' instead).
+$headMultiTargets = @{ 'Wasdk' = 'wasdk'; 'Tests.Wasdk' = 'wasdk'; 'Wasm' = 'wasm'; 'Tests.Uwp' = 'uwp' }
+$Heads = $Heads | Where-Object {
+  $enabled = $headMultiTargets[$_] -in $MultiTargets
+  if (-not $enabled) {
+    Write-Warning "Skipping head $_ because its MultiTarget '$($headMultiTargets[$_])' is not enabled."
+  }
+  $enabled
+}
+
 function Invoke-MSBuildWithBinlog {
   param (
     [string]$TargetHeadPath
