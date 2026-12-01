@@ -9,7 +9,7 @@ Shared build/sample/test infrastructure of CommunityToolkit/Windows and Communit
 
 ## MultiTarget in brief (details: `.github/instructions/multitarget.instructions.md`)
 - A component's `<MultiTarget>` lists what it *can* target; scripts write the *enabled* set into `MultiTarget/EnabledMultiTargets.props`; `TargetFrameworks` is the result. Uno targets (`wasm`, `wpf`, `linuxgtk`, `macos`, `ios`, `android`) are enabled only this way, never by declaring Uno TFMs in a component.
-- `uwp` (WinUI 2) and `wasdk` (WinUI 3) share the same TFMs, so they can never be *enabled* together. `-WinUIMajorVersion`/`-winui` picks: 2 keeps `uwp` (+ `netstandard`), 3 keeps everything except `uwp`. Uno means WinUI 3 (`Uno.WinUI`) only.
+- `uwp` (WinUI 2) and `wasdk` (WinUI 3) share the same TFMs, so they must never be *enabled* together (unsupported, not blocked everywhere). `-WinUIMajorVersion`/`-winui` picks: 2 keeps `uwp` (+ `netstandard`), 3 keeps everything except `uwp`. Uno means WinUI 3 (`Uno.WinUI`) only.
 - With default arguments the scripts resolve to WinUI 3 and silently drop `uwp`. Ask for UWP explicitly (`-MultiTargets uwp` or `-winui 2`).
 
 ## Never

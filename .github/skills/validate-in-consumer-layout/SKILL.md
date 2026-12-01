@@ -12,7 +12,7 @@ Mirrors the `new-experiment`, `project-template` and `wasm-linux` jobs of `.gith
 - `vstest.console.exe` from Visual Studio (`Common7\IDE\CommonExtensions\Microsoft\TestWindow\`); CI uses `setup-vstest`.
 
 ## 1. Build the layout in a throwaway, short root (e.g. `C:\wt`)
-The scripts mutate the `tooling` folder they run from, so never run them from your working checkout. Copy it, including uncommitted edits (`robocopy <repo> C:\wt\tooling /MIR /XD .git bin obj`; it must be named `tooling`), then add what the consumer repos normally provide:
+The scripts mutate the `tooling` folder they run from, so never run them from your working checkout. Copy it, including uncommitted edits, into a *new* root (from the repo root: `robocopy . C:\wt\tooling /E /XD .git bin obj /XF .git`; the folder must be named `tooling`), then add what the consumer repos normally provide:
 ```powershell
 mkdir C:\wt\components
 copy C:\wt\tooling\.github\workflows\config\* C:\wt\
