@@ -8,22 +8,21 @@ Shared build/sample/test infrastructure of CommunityToolkit/Windows and Communit
 - Consumer repos build Release with `TreatWarningsAsErrors` and `EnforceCodeStyleInBuild` (see Labs-Windows `Directory.Build.props`); the tooling CI config does neither. A tooling change that adds warnings or style violations can pass here and break consumers.
 
 ## MultiTarget in brief (details: `.github/instructions/multitarget.instructions.md`)
-- A component's `<MultiTarget>` lists what it *can* target; scripts write the *enabled* set into `MultiTarget/EnabledMultiTargets.props`; `TargetFrameworks` is the result.
-- `uwp` (WinUI 2) and `wasdk` (WinUI 3) share the same TFMs, so they can never be *enabled* together. `-WinUIMajorVersion`/`-winui` picks: 2 keeps `uwp` (+ `netstandard`), 3 keeps everything except `uwp` (`wasdk` + Uno: `wasm`, `wpf`, `linuxgtk`, `macos`, `ios`, `android`). Uno means WinUI 3 (`Uno.WinUI`) only.
+- A component's `<MultiTarget>` lists what it *can* target; scripts write the *enabled* set into `MultiTarget/EnabledMultiTargets.props`; `TargetFrameworks` is the result. Uno targets (`wasm`, `wpf`, `linuxgtk`, `macos`, `ios`, `android`) are enabled only this way, never by declaring Uno TFMs in a component.
+- `uwp` (WinUI 2) and `wasdk` (WinUI 3) share the same TFMs, so they can never be *enabled* together. `-WinUIMajorVersion`/`-winui` picks: 2 keeps `uwp` (+ `netstandard`), 3 keeps everything except `uwp`. Uno means WinUI 3 (`Uno.WinUI`) only.
 - With default arguments the scripts resolve to WinUI 3 and silently drop `uwp`. Ask for UWP explicitly (`-MultiTargets uwp` or `-winui 2`).
 
 ## Never
-- Commit changes to `MultiTarget/EnabledMultiTargets.props`: every `Generate*`/`Build-*` script rewrites it. Run `git checkout -- MultiTarget/EnabledMultiTargets.props` before committing.
+- Commit changes to `MultiTarget/EnabledMultiTargets.props`: the entry scripts (`GenerateAllSolution`, `GenerateSingleSolution`/`GenerateSingleSampleHeads`, `Build-Toolkit-Components`, `Build-Toolkit-Gallery`) rewrite it. Run `git checkout -- MultiTarget/EnabledMultiTargets.props` before committing.
 - Add or hand-edit generated, git-ignored output: `*.slnx`/`*.sln` (except `CommunityToolkit.Tooling.sln`), `heads/`, `MultiTarget/Generated/`. They are deleted and regenerated on each script run. If a script fails, fix the script or template instead of hand-writing solutions, heads or project references.
 - Re-introduce removed support: legacy UWP (`uap10.0`), MSBuild.Sdk.Extras, SlnGen, Uno on WinUI 2 (the `Uno.UI` package, `UseUnoWinUI.ps1`). The `Uno.UI.Adapter.*` logging package in the wasm head is unrelated and fine.
-- Hard-code `TargetFrameworks` or Uno TFMs in a component project to work around the MultiTarget system.
-- Add CI matrix dimensions other than `multitarget` and `winui` in `.github/workflows/build.yml`; a knob that only varies a build parameter belongs in a workflow variable, not a matrix axis.
+- Hard-code `TargetFrameworks` in a component project to work around the MultiTarget system.
 
 ## Commands
-- Generators and their tests: `dotnet build CommunityToolkit.Tooling.sln -p:Configuration=Release`, then `dotnet test CommunityToolkit.Tooling.sln -p:Configuration=Release --no-build` (test projects target net8.0, so the .NET 8 runtime is required; SDK pinned in `global.json`).
-- XAML style (enforced by CI): `./ApplyXamlStyling.ps1 -Main` (CI runs `-Passive` under Windows PowerShell 5.1).
+- Generators and their tests: `dotnet build CommunityToolkit.Tooling.sln -p:Configuration=Release`, then `dotnet test CommunityToolkit.Tooling.sln -p:Configuration=Release --no-build` (the test projects need a runtime older than the SDK in `global.json`).
+- XAML style (enforced by CI): `./ApplyXamlStyling.ps1` formats files changed in `git status`; `-Main` compares *committed* changes against `origin/main` (ignores uncommitted edits); CI runs `-Passive` over everything.
 
 ## Code conventions that bite
-- Conditional compilation: `WINUI3` is defined for every WinUI 3 target (wasdk *and* Uno) and `WINUI2` for WinUI 2 UWP. `WINAPPSDK` is also defined for Uno (legacy alias), so prefer `WINUI3`; `!WINUI3` does not mean "UWP only". Use `WINDOWS_UWP` for platform checks.
+- Conditional compilation: `WINUI3` is defined for every WinUI 3 target (wasdk *and* Uno) and `WINUI2` for WinUI 2 UWP. `WINAPPSDK` is also defined for Uno (legacy alias), so prefer `WINUI3`; `!WINUI3` does not mean "UWP only". Use `WINDOWS_UWP` / `WINDOWS_WINAPPSDK` for platform checks.
 - MSBuild conditions on `WinUIMajorVersion` must be positive matches (`== '3'`), never `!= '2'`: netstandard projects leave it unset.
-- New C# files need the .NET Foundation license header enforced by `.editorconfig` (CRLF, 4 spaces).
+- New C# files need the .NET Foundation license header (`file_header_template` in `.editorconfig`).
