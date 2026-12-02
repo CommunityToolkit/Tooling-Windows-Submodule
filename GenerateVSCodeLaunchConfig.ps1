@@ -9,7 +9,7 @@ function CreateVsCodeLaunchConfigJson {
   )
 
   return "{
-    `"name`": `"$projectName`",
+    `"name`": `"$projectName (Wasm)`",
     `"type`": `"coreclr`",
     `"request`": `"launch`",
     `"program`": `"dotnet`",
@@ -26,6 +26,36 @@ function CreateVsCodeLaunchConfigJson {
       `"group`": `"2`"
     },
     `"cwd`": `"`$`{workspaceFolder`}/components/$projectName/heads/Wasm`"
+  }";
+}
+
+# The Uno head can target several frameworks at once, and dotnet run needs exactly one.
+function CreateUnoVsCodeLaunchConfigJson {
+  param (
+    [string]$projectName,
+    [string]$platformName,
+    [string]$targetFramework
+  )
+
+  return "{
+    `"name`": `"$projectName (Uno $platformName)`",
+    `"type`": `"coreclr`",
+    `"request`": `"launch`",
+    `"program`": `"dotnet`",
+    `"args`": [
+      `"run`",
+      `"build`",
+      `"/r`",
+      `"/p:UnoSourceGeneratorUseGenerationHost=true`",
+      `"/p:UnoSourceGeneratorUseGenerationController=false`",
+      `"/p:UnoRemoteControlPort=443`",
+      `"--framework=$targetFramework`",
+      `"--project=`$`{workspaceFolder`}/components/$projectName/heads/Uno/$projectName.Uno.csproj`"
+    ],
+    `"presentation`": {
+      `"group`": `"2`"
+    },
+    `"cwd`": `"`$`{workspaceFolder`}/components/$projectName/heads/Uno`"
   }";
 }
 
@@ -46,8 +76,13 @@ foreach ($projectPath in Get-ChildItem -Directory -Depth 0 -Path "$PSScriptRoot/
 
   $configJson = CreateVsCodeLaunchConfigJson $projectName;
   $config = $configJson | ConvertFrom-Json;
-
   $launchConfig.configurations += $config;
+
+  foreach ($unoTarget in @(@('Desktop', 'net10.0-desktop'), @('WebAssembly', 'net10.0-browserwasm'))) {
+    $unoConfigJson = CreateUnoVsCodeLaunchConfigJson $projectName $unoTarget[0] $unoTarget[1];
+    $unoConfig = $unoConfigJson | ConvertFrom-Json;
+    $launchConfig.configurations += $unoConfig;
+  }
 }
 
 if ($allowGitChanges.IsPresent) {
