@@ -30,7 +30,7 @@
   Enables the generation of binlogs by appending '/bl' to the msbuild command. Generated binlogs will match the csproj name. This parameter is optional. Use BinlogOutput to specify the output directory.
 
 .PARAMETER WinUIMajorVersion
-  Specifies the WinUI major version to use when building an Uno head. Also decides the package id and dependency variant. The default value is '2'.
+  Specifies the WinUI major version to use. WinUI 2 is only supported by 'uwp', while WinUI 3 is supported by 'wasdk' and all Uno targets. If not specified, WinUI 2 is used when only 'uwp' is requested, otherwise WinUI 3. Also decides the package id and dependency variant.
 
 .PARAMETER AdditionalProperties
   Additional msbuild properties to pass.
@@ -69,7 +69,7 @@ Param (
   [hashtable]$AdditionalProperties,
 
   [Alias("winui")]
-  [int]$WinUIMajorVersion = 3,
+  [Nullable[int]]$WinUIMajorVersion = $null,
 
   [Alias("c")]
   [string[]]$Components = @("all"),
@@ -87,27 +87,13 @@ if ($null -eq $ExcludeMultiTargets)
   $ExcludeMultiTargets = @()
 }
 
-# Both uwp and wasdk share a targetframework. Both cannot be enabled at once.
-# If both are supplied, remove one based on WinUIMajorVersion.
-if ($MultiTargets.Contains('uwp') -and $MultiTargets.Contains('wasdk'))
-{
-    if ($WinUIMajorVersion -eq 2)
-    {
-        $ExcludeMultiTargets = $ExcludeMultiTargets + 'wasdk'
-    }
-    else
-    {
-        $ExcludeMultiTargets = $ExcludeMultiTargets + 'uwp'
-    }
-}
-
 if ($MultiTargets -eq 'all') {
   $MultiTargets = @('wasm', 'uwp', 'wasdk', 'wpf', 'linuxgtk', 'macos', 'ios', 'android', 'netstandard')
 }
 
-if ($ExcludeMultiTargets) {
-  $MultiTargets = $MultiTargets | Where-Object { $_ -notin $ExcludeMultiTargets }
-}
+# WinUI 2 is only supported by uwp, and WinUI 3 by wasdk and Uno. Both uwp and wasdk share a targetframework, so they cannot be enabled at once.
+$resolved = & $PSScriptRoot\MultiTarget\Resolve-MultiTargets.ps1 -MultiTargets $MultiTargets -ExcludeMultiTargets $ExcludeMultiTargets -WinUIMajorVersion $WinUIMajorVersion
+$MultiTargets = $resolved.MultiTargets
 
 if ($ExcludeComponents) {
     $Components = $Components | Where-Object { $_ -notin $ExcludeComponents }
@@ -122,9 +108,8 @@ if ($Components -notcontains 'Converters') {
   $Components += 'Converters'
 }
 
-# Use the specified MultiTarget TFM and WinUI version
+# Use the specified MultiTarget TFM
 & $PSScriptRoot\MultiTarget\UseTargetFrameworks.ps1 $MultiTargets
-& $PSScriptRoot\MultiTarget\UseUnoWinUI.ps1 $WinUIMajorVersion
 
 # Generate gallery references to components
 # Components built are selected via references from gallery head.

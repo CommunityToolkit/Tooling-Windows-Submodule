@@ -15,12 +15,12 @@
     Specifies the names of the components to build. Defaults to all components.
 
 .PARAMETER WinUIMajorVersion
-    Specifies the WinUI major version to use when building for Uno. Also decides the package id and dependency variant.
+    Specifies the WinUI major version to use. WinUI 2 is only supported by 'uwp', WinUI 3 by 'wasdk' and all Uno targets, and WinUI 0 indicates non-WinUI components (e.g. netstandard).
 
 .EXAMPLE
     Test-Component-Support -RequestedMultiTargets 'uwp', 'wasm' -Component 'MarkdownTextBlock' -WinUIMajorVersion 2
 
-    Tests if the 'MarkdownTextBlock' component supports the 'uwp' and 'wasm' target frameworks with WinUI 2. Returns an object indicating if the component is supported and the reason if not.
+    Tests if the 'MarkdownTextBlock' component supports the 'uwp' target framework with WinUI 2 ('wasm' is not supported with WinUI 2). Returns an object indicating if the component is supported and the reason if not.
 
 .EXAMPLE
     Test-Component-Support -SupportedMultiTargets 'uwp', 'wasm', 'wasdk' -RequestedMultiTargets 'all' -Component 'DataTable' -WinUIMajorVersion 3
@@ -58,16 +58,10 @@ if ($RequestedMultiTargets -eq 'all') {
 $WinUI0MultiTargets = @('netstandard')
 
 # List of WinUI-2 compatible multitargets
-$WinUI2MultiTargets = @('uwp', 'wasm', 'wpf', 'linuxgtk', 'macos', 'ios', 'android')
+$WinUI2MultiTargets = @('uwp')
 
 # List of WinUI-3 compatible multitargets
 $WinUI3MultiTargets = @('wasdk', 'wasm', 'wpf', 'linuxgtk', 'macos', 'ios', 'android')
-
-# If WinUI 0 is requested, the component must not support WinUI 2 or WinUI 3 to be built.
-# If WinUI 2 or 3 is requested, the component must have a target that supports WinUI 2 or 3 to be built.
-$isWinUI0Supported = $false
-$isWinUI2Supported = $false
-$isWinUI3Supported = $false
 
 if ($null -ne $SupportedMultiTargets -and $SupportedMultiTargets.Count -gt 0) {
     # If supported MultiTargets are provided, use them directly
@@ -91,22 +85,14 @@ foreach ($requestedTarget in $RequestedMultiTargets) {
     }
 }
 
-foreach ($supportedMultiTarget in $supportedMultiTargets) {
-    # Only build components that support WinUI 2
-    if ($false -eq $isWinUI2Supported) {
-        $isWinUI2Supported = $supportedMultiTarget -in $WinUI2MultiTargets;
-    }
+# If WinUI 0 is requested, the component must not support WinUI 2 or WinUI 3 to be built.
+# If WinUI 2 or 3 is requested, the component must have a requested target that supports WinUI 2 or 3 to be built.
+$isWinUI2Supported = $null -ne ($supportedMultiTargets | Where-Object { $_ -in $WinUI2MultiTargets -and $_ -in $RequestedMultiTargets })
+$isWinUI3Supported = $null -ne ($supportedMultiTargets | Where-Object { $_ -in $WinUI3MultiTargets -and $_ -in $RequestedMultiTargets })
 
-    # Only build components that support WinUI 3
-    if ($false -eq $isWinUI3Supported) {
-        $isWinUI3Supported = $supportedMultiTarget -in $WinUI3MultiTargets;
-    }
-
-    # Build components that support neither WinUI 2 nor WinUI 3 (e.g. netstandard only)
-    if ($false -eq $isWinUI0Supported) {
-        $isWinUI0Supported = $supportedMultiTarget -in $WinUI0MultiTargets -and -not ($isWinUI2Supported -or $isWinUI3Supported);
-    }
-}
+# Build components that support neither WinUI 2 nor WinUI 3 (e.g. netstandard only)
+$supportsAnyWinUI = $null -ne ($supportedMultiTargets | Where-Object { $_ -in ($WinUI2MultiTargets + $WinUI3MultiTargets) })
+$isWinUI0Supported = (-not $supportsAnyWinUI) -and $null -ne ($supportedMultiTargets | Where-Object { $_ -in $WinUI0MultiTargets })
 
 # If none of the requested targets are supported by the component, we can skip build to save time and avoid errors.
 if (-not $isRequestedTargetSupported) {
@@ -121,7 +107,7 @@ if (-not $isWinUI0Supported -and $WinUIMajorVersion -eq 0) {
 
 if ((-not $isWinUI2Supported -and $WinUIMajorVersion -eq 2) -or (-not $isWinUI3Supported -and $WinUIMajorVersion -eq 3)) {
     $IsSupported = $false
-    $Reason = "WinUI $WinUIMajorVersion is enabled and not supported by any of the MultiTargets '$supportedMultiTargets'"
+    $Reason = "WinUI $WinUIMajorVersion is enabled and not supported by any of the requested MultiTargets '$RequestedMultiTargets' among the supported MultiTargets '$supportedMultiTargets'"
 }
 
 if ($null -eq $IsSupported) {

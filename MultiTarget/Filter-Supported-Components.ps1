@@ -10,7 +10,7 @@
     Specifies the MultiTarget TFM(s) to include for building the components.
 
 .PARAMETER WinUIMajorVersion
-    Specifies the WinUI major version to use when building for Uno. Also decides the package id and dependency variant.
+    Specifies the WinUI major version to use. WinUI 2 is only supported by 'uwp', WinUI 3 by 'wasdk' and all Uno targets, and WinUI 0 indicates non-WinUI components (e.g. netstandard).
 
 .NOTES
     Author: Arlo Godfrey

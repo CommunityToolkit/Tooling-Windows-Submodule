@@ -32,6 +32,8 @@ For example, to only target UWP, WASM and Android:
 </Project>
 ```
 
+> **Note** WinUI 2 is only supported by the `uwp` target. All other targets (`wasdk` and the Uno Platform ones: `wasm`, `wpf`, `linuxgtk`, `macos`, `ios`, `android`) use WinUI 3. Since `uwp` and `wasdk` share the same TargetFrameworks, they can't be enabled at the same time: the `-WinUIMajorVersion` parameter of the build and solution generation scripts selects between them.
+
 
 ## ProjectReference Generation
 

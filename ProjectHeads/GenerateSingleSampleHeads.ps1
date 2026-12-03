@@ -16,7 +16,7 @@
     Specifies the MultiTarget TFM(s) to exclude for building the components. The default value excludes targets that require additional tooling or workloads to build. Run uno-check to install the required workloads.
 
 .PARAMETER WinUIMajorVersion
-  Specifies the WinUI major version to use when building an Uno head. Also decides the package id and dependency variant. The default value is '2'.
+    Specifies the WinUI major version to use. WinUI 2 is only supported by 'uwp', while WinUI 3 is supported by 'wasdk' and all Uno targets. If not specified, WinUI 2 is used when only 'uwp' is requested, otherwise WinUI 3. Also decides the package id and dependency variant.
 
 .PARAMETER UseDiagnostics
     Print the contents of the generated solution file.
@@ -43,7 +43,7 @@ Param (
     [string[]]$ExcludeMultiTargets = @(),
 
     [Alias("winui")]
-    [int]$WinUIMajorVersion = 3,
+    [Nullable[int]]$WinUIMajorVersion = $null,
     
     [Parameter(HelpMessage = "The path to the containing folder for a component where sample heads should be generated.")] 
     [string]$componentPath,

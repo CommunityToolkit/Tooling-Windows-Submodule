@@ -19,7 +19,7 @@
     The name of the components to generate project and solution references for. Defaults to an empty string.
 
 .PARAMETER WinUIMajorVersion
-  Specifies the WinUI major version to use when building an Uno head. Also decides the package id and dependency variant. The default value is '2'.
+    Specifies the WinUI major version to use. WinUI 2 is only supported by 'uwp', while WinUI 3 is supported by 'wasdk' and all Uno targets. If not specified, WinUI 2 is used when only 'uwp' is requested, otherwise WinUI 3. Also decides the package id and dependency variant.
 
 .PARAMETER UseDiagnostics
     Print the contents of the generated solution file.
@@ -46,7 +46,7 @@ Param (
     [string[]]$ExcludeMultiTargets = @(),
 
     [Alias("winui")]
-    [int]$WinUIMajorVersion = 3,
+    [Nullable[int]]$WinUIMajorVersion = $null,
 
     [Alias("c")]
     [string]$Component,
@@ -116,25 +116,12 @@ if ($null -eq $ExcludeMultiTargets)
     $ExcludeMultiTargets = @()
 }
 
-# Both uwp and wasdk share a targetframework. Both cannot be enabled at once.
-# If both are supplied, remove one based on WinUIMajorVersion.
-if ($MultiTargets.Contains('uwp') -and $MultiTargets.Contains('wasdk'))
-{
-    if ($WinUIMajorVersion -eq 2)
-    {
-        $ExcludeMultiTargets = $ExcludeMultiTargets + 'wasdk'
-    }
-    else
-    {
-        $ExcludeMultiTargets = $ExcludeMultiTargets + 'uwp'
-    }
-}
-
-$MultiTargets = $MultiTargets | Where-Object { $_ -notin $ExcludeMultiTargets }
+# WinUI 2 is only supported by uwp, and WinUI 3 by wasdk and Uno. Both uwp and wasdk share a targetframework, so they cannot be enabled at once.
+$resolved = & $PSScriptRoot/MultiTarget/Resolve-MultiTargets.ps1 -MultiTargets $MultiTargets -ExcludeMultiTargets $ExcludeMultiTargets -WinUIMajorVersion $WinUIMajorVersion
+$MultiTargets = $resolved.MultiTargets
 
 # Generate required props for preferences
 & $PSScriptRoot/MultiTarget/UseTargetFrameworks.ps1 -MultiTargets $MultiTargets
-& $PSScriptRoot/MultiTarget/UseUnoWinUI.ps1 $WinUIMajorVersion
 
 # Head generation
 # -----------------

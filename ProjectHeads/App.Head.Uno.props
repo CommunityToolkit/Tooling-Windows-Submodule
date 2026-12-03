@@ -24,9 +24,11 @@
   </PropertyGroup>
   
   <!--
-      Import Uno dependencies for all deployable Uno-based Labs project heads.
-      This import must be inside THIS file to allow swapping between Uno.​UI and Uno.​WinUI via pwsh.
-      Changes to this file are suppressed by git when switching to avoid changing the default for all users.
+      Nuget package dependencies for all deployable Uno project heads.
+      Due to the quirks of non-sdk style projects, we cannot create a unified Dependencies.props for deployable head.
   -->
-  <Import Project="$(MSBuildThisFileDirectory)\App.Head.Uno.WinUI.Dependencies.props" />
+  <ItemGroup>
+    <PackageReference Include="Uno.Microsoft.Xaml.Behaviors.Interactivity.WinUI" Version="3.0.3" />
+    <PackageReference Include="Uno.WinUI.Lottie" Version="5.5.87" />
+  </ItemGroup>
 </Project>

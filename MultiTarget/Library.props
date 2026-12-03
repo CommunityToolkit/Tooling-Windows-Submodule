@@ -12,7 +12,7 @@
   <Import Project="$(ToolingDirectory)\MultiTarget\EnabledMultiTargets.props" />
   <Import Project="$(ToolingDirectory)\MultiTarget\EnabledTargetFrameworks.props" />
 
-  <Import Project="$(ToolingDirectory)\MultiTarget\WinUI.TargetVersion.props" />
+  <Import Project="$(ToolingDirectory)\MultiTarget\WinUI.PackageIdVariant.props" />
 
   <!-- Enable project identifiers -->
   <Import Project="$(ToolingDirectory)\MultiTarget\MultiTargetIdentifiers.props" />

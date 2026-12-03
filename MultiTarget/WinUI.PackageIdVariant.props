@@ -1,0 +1,12 @@
+<Project>
+  <!--
+    Selects the WinUI variant used for the package id of a library project.
+    WinUI 2 is only supported by the native 'uwp' MultiTarget, while WinUI 3 is used by 'wasdk' and by all Uno targets.
+    The 'uwp' and 'wasdk' MultiTargets share the same TargetFrameworks, so they are never enabled together.
+    This uses the enabled MultiTargets as the source of truth as it is also available in the outer build, which has no TargetFramework.
+  -->
+  <PropertyGroup Condition="'$(PackageIdVariant)' == ''">
+    <PackageIdVariant Condition="$(EnabledMultiTargets.Contains('uwp')) AND !$(EnabledMultiTargets.Contains('wasdk'))">Uwp</PackageIdVariant>
+    <PackageIdVariant Condition="'$(PackageIdVariant)' == ''">WinUI</PackageIdVariant>
+  </PropertyGroup>
+</Project>

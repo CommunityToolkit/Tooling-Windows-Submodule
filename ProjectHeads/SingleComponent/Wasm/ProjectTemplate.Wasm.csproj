@@ -6,11 +6,10 @@
     <IsWasm>true</IsWasm>
     <IsWasmHead>true</IsWasmHead>
     <HasWinUI>true</HasWinUI>
+    <WinUIMajorVersion>3</WinUIMajorVersion>
 
     <IsSingleExperimentHead>true</IsSingleExperimentHead>
   </PropertyGroup>
-
-  <Import Project="$(ToolingDirectory)\MultiTarget\WinUI.TargetVersion.props" />
 
   <Import Project="$(ToolingDirectory)\MultiTarget\EnabledMultiTargets.props" />
   <Import Project="$(ToolingDirectory)\MultiTarget\AvailableTargetFrameworks.props" />
