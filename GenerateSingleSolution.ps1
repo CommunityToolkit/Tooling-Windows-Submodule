@@ -4,7 +4,7 @@
 
 .DESCRIPTION
     This is used to centralize configuration and reduce duplication of copying these heads for every project.
-    This script also generates a solution for the project and will open Visual Studio.
+    This script also generates a solution (.slnx) for the project and will open it in Visual Studio.
 
 .PARAMETER componentPath
     Folder for the project to copy the project heads to.
@@ -22,7 +22,13 @@
   Specifies the WinUI major version to use when building an Uno head. Also decides the package id and dependency variant. The default value is '2'.
 
 .PARAMETER UseDiagnostics
-    Add extra diagnostic output to running slngen, such as a binlog, etc...
+    Print the contents of the generated solution file.
+
+.PARAMETER IncludeReferencedProjects
+    Also add the projects referenced by the component's projects to the solution. This is slow, as every project has to be evaluated with MSBuild.
+
+.PARAMETER Launch
+    Specifies whether to open the solution after generation (Windows only). Default is $true.
 
 .EXAMPLE
     C:\PS> .\GenerateSingleSampleHeads -componentPath components\testproj
@@ -48,8 +54,12 @@ Param (
     [Parameter(HelpMessage = "The path to the containing folder for a component where sample heads should be generated.")] 
     [string]$componentPath,
 
-    [Parameter(HelpMessage = "Add extra diagnostic output to slngen generator.")]
-    [switch]$UseDiagnostics = $false
+    [Parameter(HelpMessage = "Print the contents of the generated solution file.")]
+    [switch]$UseDiagnostics = $false,
+
+    [switch]$IncludeReferencedProjects = $false,
+
+    [bool]$Launch = $true
 )
 
 if ($null -ne $Env:Path -and $Env:Path.ToLower().Contains("msbuild") -eq $false) {
@@ -142,7 +152,7 @@ Remove-Item -Recurse -Force $outputHeadsDir -ErrorAction SilentlyContinue;
 Write-Output "Installing SingleComponent template"
 dotnet new --install "$PSScriptRoot/ProjectHeads/SingleComponent" --force
 
-# We need to copy files and run slngen from the target directory path
+# We need to copy files from the target directory path
 Push-Location $componentPath
 
 # Copy and rename projects
@@ -154,106 +164,70 @@ dotnet new ct-tooling-heads -n $componentName -o $headsFolderName
 Write-Output "Uninstalling SingleComponent template"
 dotnet new --uninstall "$PSScriptRoot/ProjectHeads/SingleComponent"
 
+# go back to main working directory
+Pop-Location
+
 # Generate Solution
 # ------------------
 
-# Projects to include
-$projects = [System.Collections.ArrayList]::new()
+$componentFullPath = (Get-Item $componentPath).FullName
+$generatedSolutionFilePath = Join-Path $componentFullPath "$componentName.slnx"
 
-# Include all projects in component folder
-[void]$projects.Add(".\*\*.*proj")
+Write-Output "Generating solution for $componentName in $generatedSolutionFilePath"
 
-# Install slgnen
-dotnet tool restore
-
-$generatedSolutionFilePath = "$componentPath\$componentName.sln"
-$platforms = 'Any CPU;x64;x86;ARM64'
-$slngenConfig = @(
-    '--folders'
-    'true'
-    '--collapsefolders'
-    'true'
-    '--ignoreMainProject'
+# Include all projects in the component folder (src, samples, tests)
+$projects = @(
+    Get-ChildItem -LiteralPath $componentFullPath -Directory |
+        ForEach-Object { Get-ChildItem -LiteralPath $_.FullName -File -Filter '*.*proj' }
 )
 
-# Remove previous file if it exists
-if (Test-Path -Path $generatedSolutionFilePath)
-{
-    Remove-Item $generatedSolutionFilePath
-    Write-Host "Removed previous solution file"
+# The component and the heads target Windows (and need a specific platform) if UWP or WinAppSdk is used
+$usesWindows = $MultiTargets -contains 'uwp' -or $MultiTargets -contains 'wasdk'
+$platformSpecificProjects = @()
+if ($usesWindows) {
+    $platformSpecificProjects += $projects | Where-Object { $_.Directory.Name -in @('src', 'samples') }
 }
-
-# Deployable sample gallery heads
-Write-Output "Generating solution for $componentName in $generatedSolutionFilePath"
 
 # All heads are included by default since they reside in the same folder as the component.
 # Remove any heads that are not required for the solution.
 # TODO: this handles separate project heads, but won't directly handle the unified Skia head from Uno.
 # Once we have that, just do a transform on the csproj filename inside this loop to decide the same csproj for those separate MultiTargets.
+$heads = @()
 foreach ($multitarget in $MultiTargets) {
     # capitalize first letter, avoid case sensitivity issues on linux
     $csprojFileNamePartForMultiTarget = $multitarget.substring(0,1).ToUpper() + $multitarget.Substring(1).ToLower()
 
-    $path = "$outputHeadsDir\**\*$csprojFileNamePartForMultiTarget.csproj";
+    $foundHeads = @(Get-ChildItem -LiteralPath $outputHeadsDir -Directory | ForEach-Object { Get-ChildItem -LiteralPath $_.FullName -File -Filter "*$csprojFileNamePartForMultiTarget.csproj" })
 
-    if (Test-Path $path) {
-        # iterate the wildcards caught by $path
-        foreach ($foundItem in Get-ChildItem $path)
-        {
-            $projects = $projects + $foundItem.FullName
-        }
+    if ($foundHeads.Count -eq 0) {
+        Write-Warning "No project head could be found in $outputHeadsDir for MultiTarget $multitarget. Skipping."
+        continue
     }
-    else {
-        Write-Warning "No project head could be found at $path for MultiTarget $multitarget. Skipping."
+
+    $heads += $foundHeads
+
+    if ($multitarget -in @('uwp', 'wasdk')) {
+        $platformSpecificProjects += $foundHeads
     }
 }
+
+$projects += $heads
 
 # Include common dependencies required for solution to build
-$projects = $projects + "$PSScriptRoot\CommunityToolkit.App.Shared\**\*.*proj"
-$projects = $projects + "$PSScriptRoot\CommunityToolkit.Tests.Shared\**\*.*proj"
-$projects = $projects + "$PSScriptRoot\CommunityToolkit.Tooling.SampleGen\*.csproj"
-$projects = $projects + "$PSScriptRoot\CommunityToolkit.Tooling.TestGen\*.csproj"
-$projects = $projects + "$PSScriptRoot\CommunityToolkit.Tooling.XamlNamedPropertyRelay\*.csproj"
+$projects += Get-ChildItem -LiteralPath "$PSScriptRoot/CommunityToolkit.App.Shared" -File -Filter '*.shproj'
+$projects += Get-ChildItem -LiteralPath "$PSScriptRoot/CommunityToolkit.Tests.Shared" -File -Filter '*.shproj'
+$projects += Get-ChildItem -LiteralPath "$PSScriptRoot/CommunityToolkit.Tooling.SampleGen" -File -Filter '*.csproj'
+$projects += Get-ChildItem -LiteralPath "$PSScriptRoot/CommunityToolkit.Tooling.TestGen" -File -Filter '*.csproj'
+$projects += Get-ChildItem -LiteralPath "$PSScriptRoot/CommunityToolkit.Tooling.XamlNamedPropertyRelay" -File -Filter '*.csproj'
 
-if ($UseDiagnostics.IsPresent)
-{
-    $sdkoptions = "-d"
-    $diagnostics = @(
-        '-bl:slngen.binlog'
-        # Console logger + binlog causes exception and failure
-        # Track https://github.com/microsoft/slngen/issues/451
-        #'--consolelogger:ShowEventId;Summary;Verbosity=Detailed'
-    )
-}
-else
-{
-    $sdkoptions = ""
-    $diagnostics = ""
-}
+# The sample app heads are the ones to deploy, not the test heads
+$deployableProjects = $heads | Where-Object { $_.Name -notlike '*.Tests.*' }
 
-$cmd = 'dotnet'
-$arguments = @(
-    $sdkoptions
-    'tool'
-    'run'
-    'slngen'
-    '-o'
-    $generatedSolutionFilePath
-    $slngenConfig
-    $diagnostics
-    '--platform'
-    $platforms
-    $projects
-    "--launch $launch"
-)
-
-# See https://learn.microsoft.com/en-us/powershell/scripting/learn/experimental-features?view=powershell-7.4#psnativecommandargumentpassing
-$PSNativeCommandArgumentPassing = 'Legacy'
-
-
-Write-Output "Running Command: $cmd $arguments"
-
-&$cmd @arguments
-
-# go back to main working directory
-Pop-Location
+& $PSScriptRoot/GenerateSolutionFile.ps1 `
+    -OutputPath $generatedSolutionFilePath `
+    -Projects $projects.FullName `
+    -PlatformSpecificProjects $platformSpecificProjects.FullName `
+    -DeployableProjects $deployableProjects.FullName `
+    -IncludeReferencedProjects:$IncludeReferencedProjects `
+    -Launch:$Launch `
+    -UseDiagnostics:$UseDiagnostics

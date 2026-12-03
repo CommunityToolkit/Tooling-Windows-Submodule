@@ -24,10 +24,13 @@
   Specifies the WinUI major version to use when building an Uno head. Also decides the package id and dependency variant. The default value is '2'.
 
 .PARAMETER UseDiagnostics
-    Add extra diagnostic output to running slngen, such as a binlog, etc...
+    Print the contents of the generated solution file.
+
+.PARAMETER IncludeReferencedProjects
+    Also add the projects referenced by the included projects to the solution. This is slow, as every project has to be evaluated with MSBuild.
 
 .PARAMETER Launch
-    Specifies whether to launch the solution after generation. Default is $true.
+    Specifies whether to open the solution after generation (Windows only). Default is $true.
 
 .EXAMPLE
     C:\PS> .\GenerateAllSolution -MultiTargets wasdk
@@ -54,7 +57,9 @@ Param (
     [string[]]$ExcludeComponents,
 
     [switch]$UseDiagnostics = $false,
-    
+
+    [switch]$IncludeReferencedProjects = $false,
+
     [bool]$Launch = $true
 )
 
@@ -93,34 +98,20 @@ if ($WinUIMajorVersion -ne 0) {
     & $PSScriptRoot\MultiTarget\UseUnoWinUI.ps1 $WinUIMajorVersion
 }
 # Set up constant values
-$generatedSolutionFilePath = 'CommunityToolkit.AllComponents.sln'
-$platforms = 'Any CPU;x64;x86;ARM64'
-$slngenConfig = @(
-    '--folders'
-    'true'
-    '--collapsefolders'
-    'true'
-    '--ignoreMainProject'
-)
-
-# Remove previous file if it exists
-if (Test-Path -Path $generatedSolutionFilePath)
-{
-    Remove-Item $generatedSolutionFilePath
-    Write-Host "Removed previous solution file"
-}
+$generatedSolutionFilePath = Join-Path $PSScriptRoot '../CommunityToolkit.AllComponents.slnx'
 
 # Projects to include
-$projects = [System.Collections.ArrayList]::new()
+$projects = @()
+$platformSpecificProjects = @()
 
 # Common/Dependencies for shared infrastructure
-[void]$projects.Add(".\tooling\CommunityToolkit*\*.*proj")
+$projects += Get-ChildItem -Path "$PSScriptRoot/CommunityToolkit*" -Directory |
+    ForEach-Object { Get-ChildItem -LiteralPath $_.FullName -File -Filter '*.*proj' }
 
 # Individual projects
 if ($Components -eq @('all')) {
     $Components = @('**')
 }
-
 
 $allUsedMultiTargetPrefs = @()
 
@@ -139,9 +130,16 @@ foreach ($componentName in $Components) {
             Write-Output "Add component $componentPath to solution";
             $allUsedMultiTargetPrefs += $usedMultiTargetPrefs
             
-            [void]$projects.Add(".\components\$($componentPath.BaseName)\src\*.csproj")
-            [void]$projects.Add(".\components\$($componentPath.BaseName)\samples\*.Samples.csproj")
-            [void]$projects.Add(".\components\$($componentPath.BaseName)\tests\*.shproj")
+            $componentProjects = @()
+            $componentProjects += Get-ChildItem -LiteralPath "$componentPath/src" -File -Filter '*.csproj' -ErrorAction SilentlyContinue
+            $componentProjects += Get-ChildItem -LiteralPath "$componentPath/samples" -File -Filter '*.Samples.csproj' -ErrorAction SilentlyContinue
+            $projects += $componentProjects
+            $projects += Get-ChildItem -LiteralPath "$componentPath/tests" -File -Filter '*.shproj' -ErrorAction SilentlyContinue
+
+            # Components using UWP or WinAppSdk need a specific platform
+            if ($usedMultiTargetPrefs -contains 'uwp' -or $usedMultiTargetPrefs -contains 'wasdk') {
+                $platformSpecificProjects += $componentProjects
+            }
         } else {
             Write-Warning "Component $($componentPath.BaseName) doesn't MultiTarget any of $MultiTargets and won't be added to the solution.";
         }
@@ -154,53 +152,36 @@ foreach ($componentName in $Components) {
 # TODO: this handles separate project heads, but won't directly handle the unified Skia head from Uno.
 # Once we have that, just do a transform on the csproj filename inside this loop to decide the same csproj for those separate MultiTargets.
 # ===
-foreach ($multitarget in $allUsedMultiTargetPrefs) {
+$heads = @()
+
+foreach ($multitarget in ($allUsedMultiTargetPrefs | Select-Object -Unique)) {
     # capitalize first letter, avoid case sensitivity issues on linux
     $csprojFileNamePartForMultiTarget = $multitarget.substring(0,1).ToUpper() + $multitarget.Substring(1).ToLower()
 
-    $path = ".\tooling\ProjectHeads\AllComponents\**\*.$csprojFileNamePartForMultiTarget.csproj";
+    $foundHeads = @(Get-ChildItem -Path "$PSScriptRoot/ProjectHeads/AllComponents" -Recurse -File -Filter "*.$csprojFileNamePartForMultiTarget.csproj")
 
-    if (Test-Path $path) {
-        [void]$projects.Add($path)
+    if ($foundHeads.Count -eq 0) {
+        Write-Warning "No project head could be found for MultiTarget $multitarget. Skipping."
+        continue
     }
-    else {
-        Write-Warning "No project head could be found at $path for MultiTarget $multitarget. Skipping."
+
+    $heads += $foundHeads
+
+    if ($multitarget -in @('uwp', 'wasdk')) {
+        $platformSpecificProjects += $foundHeads
     }
 }
 
-if ($UseDiagnostics.IsPresent)
-{
-    $sdkoptions = "-d"
-    $diagnostics = @(
-        '-bl:slngen.binlog'
-        # Console logger + binlog causes exception and failure
-        # Track https://github.com/microsoft/slngen/issues/451
-        #'--consolelogger:ShowEventId;Summary;Verbosity=Detailed'
-    )
-}
-else
-{
-    $sdkoptions = ""
-    $diagnostics = ""
-}
+$projects += $heads
 
-# See https://learn.microsoft.com/en-us/powershell/scripting/learn/experimental-features?view=powershell-7.4#psnativecommandargumentpassing
-$PSNativeCommandArgumentPassing = 'Legacy'
+# The sample app heads are the ones to deploy, not the test heads
+$deployableProjects = $heads | Where-Object { $_.Name -notlike '*.Tests.*' }
 
-$cmd = 'dotnet'
-$arguments = @(
-    $sdkoptions
-    'tool'
-    'run'
-    'slngen'
-    '-o'
-    $generatedSolutionFilePath
-    $slngenConfig
-    $diagnostics
-    '--platform'
-    $platforms
-    $projects
-    "--launch $launch"
-)
-
-&$cmd @arguments
+& $PSScriptRoot/GenerateSolutionFile.ps1 `
+    -OutputPath $generatedSolutionFilePath `
+    -Projects $projects.FullName `
+    -PlatformSpecificProjects $platformSpecificProjects.FullName `
+    -DeployableProjects $deployableProjects.FullName `
+    -IncludeReferencedProjects:$IncludeReferencedProjects `
+    -Launch:$Launch `
+    -UseDiagnostics:$UseDiagnostics

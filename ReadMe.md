@@ -12,6 +12,15 @@ This repository contains the tooling infrastructure for other Community Toolkit 
 - Windows App SDK
 - Windows SDK 26100
 
+## Generating solutions
+
+Solutions are generated as `.slnx` files by PowerShell scripts, there is no need to maintain solution files by hand:
+
+- `GenerateSingleSolution.ps1` (usually run through a component's `OpenSolution.bat`) generates the sample heads and a solution for a single component.
+- `GenerateAllSolution.ps1` generates `CommunityToolkit.AllComponents.slnx`, with all components and the all-up sample app heads.
+
+Both use `GenerateSolutionFile.ps1` to write the solution file. Generated solutions are opened in Visual Studio automatically on Windows, pass `-Launch $false` to avoid that. Pass `-IncludeReferencedProjects` to also add the projects referenced by the included projects (such as other components) to the solution; this is slow, as it needs to evaluate every project with MSBuild. Opening `.slnx` files requires Visual Studio 2022 17.13 or later, or the .NET 9 SDK (or later) to build from the command line.
+
 ## 📄 Code of Conduct
 
 This project has adopted the code of conduct defined by the [Contributor Covenant](http://contributor-covenant.org/)

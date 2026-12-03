@@ -24,10 +24,6 @@
     <ProjectReference Include="$(ToolingDirectory)\CommunityToolkit.Tooling.SampleGen\CommunityToolkit.Tooling.SampleGen.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="true" />
   </ItemGroup>
 
-  <PropertyGroup>
-    <SlnGenIsDeployable>true</SlnGenIsDeployable>
-  </PropertyGroup>
-
   <!-- Sample App Toolkit Dependencies -->
   <Choose>
     <When Condition="'$(ToolkitConvertersSourceProject)' == ''">
