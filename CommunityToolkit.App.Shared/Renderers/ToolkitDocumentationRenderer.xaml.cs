@@ -9,11 +9,7 @@ using Windows.System;
 using static System.Net.WebRequestMethods;
 
 #if !HAS_UNO
-#if !WINAPPSDK
-using Microsoft.Toolkit.Uwp.UI.Controls;
-#else
 using CommunityToolkit.WinUI.UI.Controls;
-#endif
 #endif
 
 #nullable enable
@@ -204,7 +200,7 @@ public sealed partial class ToolkitDocumentationRenderer : Page
                 Title = "Windows Community Toolkit Labs Sample App",
                 Content = $"Link {e.Link} was malformed.",
                 CloseButtonText = "Close",
-                XamlRoot = XamlRoot // TODO: For UWP this is only on 1903+
+                XamlRoot = XamlRoot
             }.ShowAsync();
         }
         else

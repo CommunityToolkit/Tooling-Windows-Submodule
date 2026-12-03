@@ -9,11 +9,7 @@
     using ToolkitMTB = Windows.UI.Xaml.Controls.TextBlock;
     #endif
 #else
-    #if WINAPPSDK
     using ToolkitMTB = CommunityToolkit.WinUI.UI.Controls.MarkdownTextBlock;
-    #else
-    using ToolkitMTB = Microsoft.Toolkit.Uwp.UI.Controls.MarkdownTextBlock;
-    #endif
 #endif
 
 #if HAS_UNO_WASM
@@ -25,7 +21,7 @@ using Uno.UI.Runtime.WebAssembly;
 namespace CommunityToolkit.App.Shared.Renderers;
 
 /// <summary>
-/// Provide an abstraction around the Toolkit MarkdownTextBlock for both UWP and WinUI 3 in the same namespace (until 8.0) as well as a polyfill for WebAssembly/WASM.
+/// Provide an abstraction around the Toolkit MarkdownTextBlock for WinUI 3 in the same namespace (until 8.0) as well as a polyfill for WebAssembly/WASM.
 /// </summary>
 #if HAS_UNO_WASM
 [HtmlElement("div")]
@@ -95,7 +91,7 @@ public partial class MarkdownTextBlock : ToolkitMTB
     #if !HAS_UNO
     public MarkdownTextBlock()
     {
-        // Note: TODO: We can't use win:IsTextSelectionEnabled in XAML, for some reason getting a UWP compiler issue...? Maybe confused by inheritance?
+        // Note: TODO: We can't use win:IsTextSelectionEnabled in XAML, for some reason getting a XAML compiler issue...? Maybe confused by inheritance?
         IsTextSelectionEnabled = true;
     }
     #else

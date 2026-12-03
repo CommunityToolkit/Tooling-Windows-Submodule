@@ -1,4 +1,6 @@
 <Project>
-	<!-- The inner imports in these props are conditional, and must be in a <When> statement in their own file to work in Visual Studio. https://stackoverflow.com/a/16557059 -->
-	<Import Project="$(MSBuildThisFileDirectory)/Uwp/*.props" />
+	<ItemGroup>
+		<PackageReference Condition="'$(HasWinUI)' == 'true'" Include="Microsoft.UI.Xaml" Version="2.8.7" />
+		<PackageReference Include="Microsoft.Windows.CsWinRT" Version="2.2.0" PrivateAssets="all" />
+	</ItemGroup>
 </Project>

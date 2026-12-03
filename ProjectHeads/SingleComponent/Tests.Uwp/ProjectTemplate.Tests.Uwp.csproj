@@ -1,6 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
-<Project ToolsVersion="15.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
-  <Import Project="$([MSBuild]::GetPathOfFileAbove(Directory.Build.props))" Condition="Exists('$([MSBuild]::GetPathOfFileAbove(Directory.Build.props))')" />
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <IsDeployableHead>true</IsDeployableHead>
@@ -20,18 +18,9 @@
   <Import Project="$(ToolingDirectory)\ProjectHeads\Tests.Head.Uwp.props" />
 
   <PropertyGroup>
-    <ProjectGuid>{7134BD2E-0A74-4345-868A-E425FC452A89}</ProjectGuid>
     <RootNamespace>ProjectTemplateTests</RootNamespace>
     <AssemblyName>ProjectTemplate.Tests.Uwp</AssemblyName>
-    <UnitTestPlatformVersion Condition="'$(UnitTestPlatformVersion)' == ''">$(VisualStudioVersion)</UnitTestPlatformVersion>
   </PropertyGroup>
-
-  <ItemGroup>
-    <Content Include="Properties\Default.rd.xml" />
-    <AppxManifest Include="Package.appxmanifest">
-      <SubType>Designer</SubType>
-    </AppxManifest>
-  </ItemGroup>
 
   <!-- Needed Unit Testing helper base classes -->
   <Import Project="$(ToolingDirectory)\CommunityToolkit.Tests.Shared\CommunityToolkit.Tests.Shared.projitems" Label="Unit Testing Helpers" />
@@ -42,7 +31,4 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\*.csproj" />
   </ItemGroup>
-
-  <!-- Must be imported after any shared projects in non-sdk style projects -->
-  <Import Project="$(MSBuildExtensionsPath)\Microsoft\WindowsXaml\v$(VisualStudioVersion)\Microsoft.Windows.UI.Xaml.CSharp.targets" />
 </Project>

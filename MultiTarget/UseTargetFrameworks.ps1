@@ -2,7 +2,7 @@
 .SYNOPSIS
     Changes the target frameworks to build for each package created within the repository.
 .DESCRIPTION
-    By default, only the UWP, Windows App SDK, and WASM heads are built to simplify dependencies 
+    By default, only the UWP, Windows App SDK, and WASM targets are built to simplify dependencies 
     needed to build projects within the repository. The CI will enable all targets to build a package
     that works on all supported platforms.
     

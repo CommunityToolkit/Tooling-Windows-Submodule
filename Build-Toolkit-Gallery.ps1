@@ -12,7 +12,7 @@
     Specifies the MultiTarget TFM(s) to exclude for building the components. The default value excludes targets that require additional tooling or workloads to build: 'wpf', 'linuxgtk', 'macos', 'ios', and 'android'. Run uno-check to install the required workloads.
 
 .PARAMETER Heads
-  The heads to include in the build. Default is 'Uwp', 'Wasdk', 'Wasm'.
+  The heads to include in the build. Default is 'Wasdk', 'Wasm'.
 
 .PARAMETER ExcludeHeads
   The heads to exclude from the build. Default is none.
@@ -53,10 +53,10 @@ Param (
   [ValidateSet('wasm', 'uwp', 'wasdk', 'wpf', 'linuxgtk', 'macos', 'ios', 'android', 'netstandard')]
   [string[]]$ExcludeMultiTargets = @(), # default settings
 
-  [ValidateSet('all', 'Uwp', 'Wasdk', 'Wasm', 'Tests.Uwp', 'Tests.Wasdk')]
-  [string[]]$Heads = @('Uwp', 'Wasdk', 'Wasm'),
+  [ValidateSet('all', 'Wasdk', 'Wasm', 'Tests.Uwp', 'Tests.Wasdk')]
+  [string[]]$Heads = @('Wasdk', 'Wasm'),
 
-  [ValidateSet('Uwp', 'Wasdk', 'Wasm', 'Tests.Uwp', 'Tests.Wasdk')]
+  [ValidateSet('Wasdk', 'Wasm', 'Tests.Uwp', 'Tests.Wasdk')]
   [string[]]$ExcludeHeads,
 
   [Alias("bl")]
@@ -131,7 +131,17 @@ if ($Components -notcontains 'Converters') {
 & $PSScriptRoot\MultiTarget\GenerateAllProjectReferences.ps1 -MultiTarget $MultiTargets -Components $Components
 
 if ($Heads -eq 'all') {
-  $Heads = @('Uwp', 'Wasdk', 'Wasm', 'Tests.Uwp', 'Tests.Wasdk')
+  $Heads = @('Wasdk', 'Wasm', 'Tests.Uwp', 'Tests.Wasdk')
+}
+
+# Skip heads whose MultiTarget isn't enabled (e.g. the Windows App SDK heads when building with WinUI 2, which uses 'uwp' instead).
+$headMultiTargets = @{ 'Wasdk' = 'wasdk'; 'Tests.Wasdk' = 'wasdk'; 'Wasm' = 'wasm'; 'Tests.Uwp' = 'uwp' }
+$Heads = $Heads | Where-Object {
+  $enabled = $headMultiTargets[$_] -in $MultiTargets
+  if (-not $enabled) {
+    Write-Warning "Skipping head $_ because its MultiTarget '$($headMultiTargets[$_])' is not enabled."
+  }
+  $enabled
 }
 
 function Invoke-MSBuildWithBinlog {

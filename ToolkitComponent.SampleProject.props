@@ -6,7 +6,7 @@
   <!-- Set up the MultiTarget system -->
   <Import Project="$(ToolingDirectory)\MultiTarget\Library.props" />
 
-  <Sdk Condition="'$(IsUwp)' == 'true' AND '$(MultiTargetPlatformIdentifier)' != 'windows'" Name="MSBuild.Sdk.Extras" Version="3.0.44" />
+  <Sdk Name="Microsoft.NET.Sdk" />
 
   <!-- Import this component's source project -->
   <ItemGroup>
