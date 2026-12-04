@@ -30,7 +30,7 @@
   Enables the generation of binlogs by appending '/bl' to the msbuild command. Generated binlogs will match the csproj name. This parameter is optional. Use BinlogOutput to specify the output directory.
 
 .PARAMETER WinUIMajorVersion
-  Specifies the WinUI major version to use. WinUI 2 is only supported by 'uwp', while WinUI 3 is supported by 'wasdk' and all Uno targets. If not specified, WinUI 2 is used when only 'uwp' is requested, otherwise WinUI 3. Also decides the package id and dependency variant.
+  Specifies the WinUI major version to use. WinUI 2 is only supported by 'uwp', while WinUI 3 is supported by 'wasdk' and all Uno targets. If not specified, WinUI 2 is used when only 'uwp' is requested, otherwise WinUI 3.
 
 .PARAMETER AdditionalProperties
   Additional msbuild properties to pass.

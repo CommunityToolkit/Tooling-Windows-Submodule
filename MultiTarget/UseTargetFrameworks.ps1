@@ -3,10 +3,11 @@
     Changes the target frameworks to build for each package created within the repository.
 .DESCRIPTION
     By default, only the UWP, Windows App SDK, and WASM targets are built to simplify dependencies 
-    needed to build projects within the repository. The CI will enable all targets to build a package
-    that works on all supported platforms.
+    needed to build projects within the repository. Packages are built one UI framework at a time
+    (Uwp, WinUI or Uno, see Build-Toolkit-Components.ps1 -UIFramework), so a package never mixes their targets.
     
     Note: Projects which rely on target platforms that are excluded will be unable to build.
+    Note: 'uwp' and 'wasdk' can't be enabled together. Prefer the entry scripts (which use Resolve-MultiTargets.ps1) over calling this directly.
 .PARAMETER MultiTargets
     List of targets to set as TFM platforms to build for. Possible values match those provided to the <MultiTarget> MSBuild property.
     By default, uwp, wasdk, and wasm will included.
