@@ -25,6 +25,7 @@
   </ItemGroup>
 
   <!-- Sample App Toolkit Dependencies -->
+  <!-- The version pinned below must be bumped together with DependencyVariant in App.Head.Uno.props once CommunityToolkit.Uno.* packages are published -->
   <Choose>
     <When Condition="'$(ToolkitConvertersSourceProject)' == ''">
       <ItemGroup>

@@ -1,26 +1,41 @@
 <Project>  
+  <!--
+    MultiTarget is a custom property that indicates which target a project is designed to be built for / run on.
+    Used to create project references, generate solution files, enable/disable TargetFrameworks, and build nuget packages.
+    AvailableMultiTargets is a list of all possible MultiTargets that a project can be built for.
+    EnabledMultiTargets is an exclusive list of MultiTargets that should be built, and can be customized by the user via global property.
+    A MultiTarget is active when it is both available and enabled. Each active MultiTarget adds its TargetFrameworks.
+  -->
   <PropertyGroup>
-    <!--
-      MultiTarget is a custom property that indicates which target a project is designed to be built for / run on.
-      Used to create project references, generate solution files, enable/disable TargetFrameworks, and build nuget packages.
-      AvailableMultiTargets is a list of all possible MultiTargets that a project can be built for.
-      EnabledMultiTargets is an exclusive list of MultiTargets that should be built, and can be customized by the user via global property.
-    -->
-    <TargetFrameworks Condition="$(EnabledMultiTargets.Contains('uwp')) == 'true' AND $(AvailableMultiTargets.Contains('uwp')) == 'true'">$(TargetFrameworks);$(UwpTargetFrameworks)</TargetFrameworks>
-    <TargetFrameworks Condition="$(EnabledMultiTargets.Contains('wasdk')) == 'true' AND $(AvailableMultiTargets.Contains('wasdk')) == 'true'">$(TargetFrameworks);$(WinAppSdkTargetFrameworks)</TargetFrameworks>
+    <IsUwpMultiTargetActive Condition="$(EnabledMultiTargets.Contains('uwp')) == 'true' AND $(AvailableMultiTargets.Contains('uwp')) == 'true'">true</IsUwpMultiTargetActive>
+    <IsWasdkMultiTargetActive Condition="$(EnabledMultiTargets.Contains('wasdk')) == 'true' AND $(AvailableMultiTargets.Contains('wasdk')) == 'true'">true</IsWasdkMultiTargetActive>
 
     <!--
       TargetFrameworks for WasmLibTargetFrameworks, WpfLibTargetFrameworks, and LinuxLibTargetFrameworks all use the same value.
       Duplicate values can't be removed during the evaluation phase without breaking things, so we use a single value for all that need it.
+      It is active when at least one of them is both enabled and available, like every other MultiTarget. Its content then covers every available one
+      (see MultiTargetIdentifiers.props).
     -->
-    <IsNetCommonMultiTargetEnabled Condition="$(EnabledMultiTargets.Contains('wasm')) == 'true' OR $(EnabledMultiTargets.Contains('wpf')) == 'true' OR $(EnabledMultiTargets.Contains('linuxgtk')) == 'true'">true</IsNetCommonMultiTargetEnabled>
-    <IsNetCommonMultiTargetAvailable Condition="$(AvailableMultiTargets.Contains('wasm')) == 'true' OR $(AvailableMultiTargets.Contains('wpf')) == 'true' OR $(AvailableMultiTargets.Contains('linuxgtk')) == 'true'">true</IsNetCommonMultiTargetAvailable>
-    <TargetFrameworks Condition="$(IsNetCommonMultiTargetEnabled) == 'true' AND $(IsNetCommonMultiTargetAvailable) == 'true'">$(TargetFrameworks);$(DotnetCommonTargetFramework)</TargetFrameworks>
+    <IsNetCommonMultiTargetActive Condition="($(EnabledMultiTargets.Contains('wasm')) == 'true' AND $(AvailableMultiTargets.Contains('wasm')) == 'true') OR
+                                              ($(EnabledMultiTargets.Contains('wpf')) == 'true' AND $(AvailableMultiTargets.Contains('wpf')) == 'true') OR
+                                              ($(EnabledMultiTargets.Contains('linuxgtk')) == 'true' AND $(AvailableMultiTargets.Contains('linuxgtk')) == 'true')">true</IsNetCommonMultiTargetActive>
 
-    <TargetFrameworks Condition="$(EnabledMultiTargets.Contains('macos')) == 'true' AND $(AvailableMultiTargets.Contains('macos')) == 'true'">$(TargetFrameworks);$(MacOSLibTargetFrameworks)</TargetFrameworks>
-    <TargetFrameworks Condition="$(EnabledMultiTargets.Contains('ios')) == 'true' AND $(AvailableMultiTargets.Contains('ios')) == 'true'">$(TargetFrameworks);$(iOSLibTargetFrameworks)</TargetFrameworks>
-    <TargetFrameworks Condition="$(EnabledMultiTargets.Contains('android')) == 'true' AND $(AvailableMultiTargets.Contains('android')) == 'true'">$(TargetFrameworks);$(AndroidLibTargetFrameworks)</TargetFrameworks>
+    <IsMacOSMultiTargetActive Condition="$(EnabledMultiTargets.Contains('macos')) == 'true' AND $(AvailableMultiTargets.Contains('macos')) == 'true'">true</IsMacOSMultiTargetActive>
+    <IsiOSMultiTargetActive Condition="$(EnabledMultiTargets.Contains('ios')) == 'true' AND $(AvailableMultiTargets.Contains('ios')) == 'true'">true</IsiOSMultiTargetActive>
+    <IsAndroidMultiTargetActive Condition="$(EnabledMultiTargets.Contains('android')) == 'true' AND $(AvailableMultiTargets.Contains('android')) == 'true'">true</IsAndroidMultiTargetActive>
+    <IsNetstandardMultiTargetActive Condition="$(EnabledMultiTargets.Contains('netstandard')) == 'true' AND $(AvailableMultiTargets.Contains('netstandard')) == 'true'">true</IsNetstandardMultiTargetActive>
 
-    <TargetFrameworks Condition="$(EnabledMultiTargets.Contains('netstandard')) == 'true' AND $(AvailableMultiTargets.Contains('netstandard')) == 'true'">$(TargetFrameworks);$(DotnetStandardCommonTargetFramework)</TargetFrameworks>
+    <!-- The Uno MultiTargets have their own packages (see WinUI.PackageIdVariant.props). -->
+    <IsUnoMultiTargetActive Condition="'$(IsNetCommonMultiTargetActive)' == 'true' OR '$(IsMacOSMultiTargetActive)' == 'true' OR '$(IsiOSMultiTargetActive)' == 'true' OR '$(IsAndroidMultiTargetActive)' == 'true'">true</IsUnoMultiTargetActive>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <TargetFrameworks Condition="'$(IsUwpMultiTargetActive)' == 'true'">$(TargetFrameworks);$(UwpTargetFrameworks)</TargetFrameworks>
+    <TargetFrameworks Condition="'$(IsWasdkMultiTargetActive)' == 'true'">$(TargetFrameworks);$(WinAppSdkTargetFrameworks)</TargetFrameworks>
+    <TargetFrameworks Condition="'$(IsNetCommonMultiTargetActive)' == 'true'">$(TargetFrameworks);$(DotnetCommonTargetFramework)</TargetFrameworks>
+    <TargetFrameworks Condition="'$(IsMacOSMultiTargetActive)' == 'true'">$(TargetFrameworks);$(MacOSLibTargetFrameworks)</TargetFrameworks>
+    <TargetFrameworks Condition="'$(IsiOSMultiTargetActive)' == 'true'">$(TargetFrameworks);$(iOSLibTargetFrameworks)</TargetFrameworks>
+    <TargetFrameworks Condition="'$(IsAndroidMultiTargetActive)' == 'true'">$(TargetFrameworks);$(AndroidLibTargetFrameworks)</TargetFrameworks>
+    <TargetFrameworks Condition="'$(IsNetstandardMultiTargetActive)' == 'true'">$(TargetFrameworks);$(DotnetStandardCommonTargetFramework)</TargetFrameworks>
   </PropertyGroup>
 </Project>
