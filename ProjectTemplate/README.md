@@ -27,7 +27,7 @@ The `tooling` folder can be ignored. The projects it contains are referenced in 
 
 The `heads` folder contains projects that host your sample(s) on different platforms. Run any of the non-test projects to see your sample running inside a WASM or WinAppSdk/WinUI3 app. Again, you shouldn't modify anything in these projects.
 
-The `heads` folder also contains projects used to run the tests on different platforms (UWP on .NET 9+ or WinAppSDK, the ones with `Tests` in their name). Again, you shouldn't modify anything in these projects. Details of where to create tests for the code in the experiment are below.
+The `heads` folder also contains projects used to run the tests on different platforms (UWP on .NET 10 or WinAppSDK, the ones with `Tests` in their name). Again, you shouldn't modify anything in these projects. Details of where to create tests for the code in the experiment are below.
 
 #### Where to add your code
 

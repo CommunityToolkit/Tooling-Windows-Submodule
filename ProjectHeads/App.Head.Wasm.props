@@ -5,7 +5,7 @@
   </PropertyGroup>
 
   <!--
-    TargetFramework is set late (above), so NuGet's net9.0-conditional import of
+    TargetFramework is set late (above), so NuGet's net10.0-conditional import of
     Uno.*.Runtime.WebAssembly.props is skipped and UnoRuntimeIdentifier never gets set. Without it
     Uno deploys the reference Uno.UI.dll (no embedded JS) instead of the WebAssembly runtime build,
     so the app stalls on the splash. Set it explicitly so the runtime-assembly swap runs.
@@ -47,16 +47,13 @@
     <WasmShellEnableJiterpreter Condition="'$(WasmShellMonoRuntimeExecutionMode)' == 'Interpreter'">true</WasmShellEnableJiterpreter>
   </PropertyGroup>
 
-  <!-- .NET 9.0 SDK automatically includes wwwroot\index.html, conflicting with Uno bootstrapper's generated index.html. -->
+  <!-- The .NET SDK automatically includes wwwroot\index.html, conflicting with Uno bootstrapper's generated index.html. -->
   <ItemGroup>
     <Content Remove="wwwroot\index.html" />
   </ItemGroup>
 
   <ItemGroup Condition="'$(Configuration)'=='Release'">
     <WasmShellEnableAotProfile Condition="Exists('aot.profile')" Include="aot.profile" />
-
-    <!-- https://platform.uno/docs/articles/external/uno.wasm.bootstrap/doc/features-4gb.html -->
-    <WasmShellExtraEmccFlags Include="-s MAXIMUM_MEMORY=4GB"/>
   </ItemGroup>
 
   <PropertyGroup Condition="'$(Configuration)'=='Debug'">
@@ -76,12 +73,12 @@
 
   <ItemGroup>
     <PackageReference Include="Markdig" Version="0.38.0" />
-    <PackageReference Include="Microsoft.Windows.Compatibility" Version="9.0.0" />
-    <PackageReference Include="Microsoft.Extensions.Logging" Version="9.0.0" />
-    <PackageReference Include="Uno.Extensions.Logging.WebAssembly.Console" Version="1.9.0-dev.2" />
-    <PackageReference Include="Uno.UI.Adapter.Microsoft.Extensions.Logging" Version="5.5.66" />
-    <PackageReference Include="Uno.Wasm.Bootstrap" Version="9.0.10" />
-    <PackageReference Include="Microsoft.NET.ILLink.Tasks" Version="9.0.0" />
+    <PackageReference Include="Microsoft.Windows.Compatibility" Version="10.0.15" />
+    <PackageReference Include="Microsoft.Extensions.Logging" Version="10.0.15" />
+    <PackageReference Include="Uno.Extensions.Logging.WebAssembly.Console" Version="1.7.0" />
+    <PackageReference Include="Uno.UI.Adapter.Microsoft.Extensions.Logging" Version="$(CommonUnoPackageVersion)" />
+    <PackageReference Include="Uno.Wasm.Bootstrap" Version="10.0.98" />
+    <PackageReference Include="Microsoft.NET.ILLink.Tasks" Version="10.0.15" />
   </ItemGroup>
 
   <ItemGroup>

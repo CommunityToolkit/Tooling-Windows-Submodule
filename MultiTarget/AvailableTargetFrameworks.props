@@ -6,24 +6,24 @@
      -->
     <PropertyGroup>
         <!-- UWP and the Windows App SDK share the same TFMs. The UWP heads always use the first one (see Head.Uwp.props) -->
-        <UwpTargetFrameworks Condition="'$(UwpTargetFrameworks)' == ''">net9.0-windows10.0.26100.0;net8.0-windows10.0.26100.0;</UwpTargetFrameworks>
-        <WinAppSdkTargetFrameworks Condition="'$(WinAppSdkTargetFrameworks)' == ''">net9.0-windows10.0.26100.0;net8.0-windows10.0.26100.0;</WinAppSdkTargetFrameworks>
+        <UwpTargetFrameworks Condition="'$(UwpTargetFrameworks)' == ''">net10.0-windows10.0.26100.0;</UwpTargetFrameworks>
+        <WinAppSdkTargetFrameworks Condition="'$(WinAppSdkTargetFrameworks)' == ''">net10.0-windows10.0.26100.0;</WinAppSdkTargetFrameworks>
         
-        <WasmHeadTargetFramework Condition="'$(WasmHeadTargetFramework)' == ''">net9.0;</WasmHeadTargetFramework>
-        <LinuxHeadTargetFramework Condition="'$(LinuxHeadTargetFramework)' == ''">net9.0;</LinuxHeadTargetFramework>
-        <WpfHeadTargetFramework Condition="'$(WpfHeadTargetFramework)' == ''">net9.0;</WpfHeadTargetFramework>
+        <WasmHeadTargetFramework Condition="'$(WasmHeadTargetFramework)' == ''">net10.0;</WasmHeadTargetFramework>
+        <LinuxHeadTargetFramework Condition="'$(LinuxHeadTargetFramework)' == ''">net10.0;</LinuxHeadTargetFramework>
+        <WpfHeadTargetFramework Condition="'$(WpfHeadTargetFramework)' == ''">net10.0;</WpfHeadTargetFramework>
         
-        <AndroidLibTargetFrameworks Condition="'$(AndroidLibTargetFrameworks)' == ''">net9.0-android;</AndroidLibTargetFrameworks>
-        <MacOSLibTargetFrameworks Condition="'$(MacOSLibTargetFrameworks)' == ''">net9.0-maccatalyst;</MacOSLibTargetFrameworks>
-        <iOSLibTargetFrameworks Condition="'$(iOSLibTargetFrameworks)' == ''">net9.0-ios;</iOSLibTargetFrameworks>
+        <AndroidLibTargetFrameworks Condition="'$(AndroidLibTargetFrameworks)' == ''">net10.0-android;</AndroidLibTargetFrameworks>
+        <MacOSLibTargetFrameworks Condition="'$(MacOSLibTargetFrameworks)' == ''">net10.0-maccatalyst;</MacOSLibTargetFrameworks>
+        <iOSLibTargetFrameworks Condition="'$(iOSLibTargetFrameworks)' == ''">net10.0-ios;</iOSLibTargetFrameworks>
 
         <!-- Used for comparison to current TargetFramework -->
-        <LinuxLibTargetFrameworks Condition="'$(LinuxLibTargetFrameworks)' == ''">net9.0;</LinuxLibTargetFrameworks>
-        <WasmLibTargetFrameworks Condition="'$(WasmLibTargetFrameworks)' == ''">net9.0;</WasmLibTargetFrameworks>
-        <WpfLibTargetFrameworks Condition="'$(WpfLibTargetFrameworks)' == ''">net9.0;</WpfLibTargetFrameworks>
+        <LinuxLibTargetFrameworks Condition="'$(LinuxLibTargetFrameworks)' == ''">net10.0;</LinuxLibTargetFrameworks>
+        <WasmLibTargetFrameworks Condition="'$(WasmLibTargetFrameworks)' == ''">net10.0;</WasmLibTargetFrameworks>
+        <WpfLibTargetFrameworks Condition="'$(WpfLibTargetFrameworks)' == ''">net10.0;</WpfLibTargetFrameworks>
 
         <!-- Used for defining TargetFramework under platforms that need it -->
         <DotnetStandardCommonTargetFramework Condition="'$(DotnetStandardCommonTargetFramework)' == ''">netstandard2.0;</DotnetStandardCommonTargetFramework>
-        <DotnetCommonTargetFramework Condition="'$(DotnetCommonTargetFramework)' == ''">net9.0;</DotnetCommonTargetFramework>
+        <DotnetCommonTargetFramework Condition="'$(DotnetCommonTargetFramework)' == ''">net10.0;</DotnetCommonTargetFramework>
     </PropertyGroup>
 </Project>
