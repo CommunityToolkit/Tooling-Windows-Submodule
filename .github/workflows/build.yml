@@ -248,7 +248,7 @@ jobs:
           copy ./tooling/.github/workflows/config/* ./
           copy ./tooling/global.json ./
           mkdir ./components
-          mkdir ./packages
+          mkdir ./packages/uwp, ./packages/winui, ./packages/uno
 
       - name: Add msbuild to PATH
         uses: microsoft/setup-msbuild@v2
@@ -262,102 +262,42 @@ jobs:
         run: dotnet new ctk-component -n ${{ env.TEST_PROJECT_NAME }}
 
       # Packing more than one UI framework at once would mix their TFMs in a package: both the script and MSBuild refuse it
-      - name: Check that mixed UI framework packages are refused
+      - name: Check that mixed UI framework packs are refused
         shell: pwsh
         working-directory: ./
-        run: |
-          $refused = $false
-          try {
-            ./tooling/Build-Toolkit-Components.ps1 -MultiTargets all -WinUIMajorVersion 3 -Components $env:TEST_PROJECT_NAME -NupkgOutput ./packages -Release
-          }
-          catch {
-            $refused = $true
-          }
+        run: ./tooling/Test-Toolkit-Pack-Refusal.ps1 -Component ${{ env.TEST_PROJECT_NAME }}
 
-          if (-not $refused) {
-            throw 'Build-Toolkit-Components.ps1 should refuse to pack the WinUI and Uno MultiTargets together.'
-          }
-
-          $project = (Get-ChildItem ./components/$env:TEST_PROJECT_NAME/src/*.csproj).FullName
-          $output = msbuild.exe $project -nologo -nowarn:MSB4011 -t:GenerateNuspec '-p:EnabledMultiTargets=wasm%3Bwasdk%3B' | Out-String
-          if ($LASTEXITCODE -eq 0 -or $output -notmatch 'Cannot pack') {
-            throw "MSBuild should refuse to pack the WinUI and Uno MultiTargets together:`n$output"
-          }
-
-          # The expected failure above must not fail the step
-          $global:LASTEXITCODE = 0
-
-      # The Uwp and WinUI packages build the same TFM, so they are packed one after the other in the same workspace to also check that nothing leaks from one to the next
-      - name: Pack and verify the packages of each UI framework
+      # The Uwp and WinUI packages build the same TFM, so they are packed one after the other in this same workspace to also check that nothing leaks from one to the next
+      - name: Pack the Uwp package
         shell: pwsh
         working-directory: ./
-        run: |
-          Add-Type -AssemblyName System.IO.Compression.FileSystem
+        run: ./tooling/Build-Toolkit-Components.ps1 -UIFramework uwp -Components ${{ env.TEST_PROJECT_NAME }} -NupkgOutput ./packages/uwp -Release${{ env.ENABLE_DIAGNOSTICS == 'true' && ' -EnableBinLogs -BinlogOutput ./packages/uwp' || '' }}
 
-          # The mobile Uno targets are not packed here, as that requires installing their workloads
-          $legs = @(
-            @{ UI = 'uwp'; MultiTargets = @('all'); Id = 'CommunityToolkit.Uwp.CiTestExp'; Lib = 'net10.0-windows10.0.26100'; Dependency = 'Microsoft.UI.Xaml' },
-            @{ UI = 'winui'; MultiTargets = @('all'); Id = 'CommunityToolkit.WinUI.CiTestExp'; Lib = 'net10.0-windows10.0.26100'; Dependency = 'Microsoft.WindowsAppSDK.WinUI' },
-            @{ UI = 'uno'; MultiTargets = @('wasm', 'wpf', 'linuxgtk'); Id = 'CommunityToolkit.Uno.CiTestExp'; Lib = 'net10.0'; Dependency = 'Uno.WinUI' }
-          )
+      - name: Verify the Uwp package
+        shell: pwsh
+        working-directory: ./
+        run: ./tooling/Test-Toolkit-Package.ps1 -Path ./packages/uwp -PackageId CommunityToolkit.Uwp.${{ env.TEST_PROJECT_NAME }} -LibFolders net10.0-windows10.0.26100 -Dependencies Microsoft.UI.Xaml
 
-          foreach ($leg in $legs) {
-            $output = "./packages/$($leg.UI)"
-            mkdir $output | Out-Null
+      - name: Pack the WinUI package
+        shell: pwsh
+        working-directory: ./
+        run: ./tooling/Build-Toolkit-Components.ps1 -UIFramework winui -Components ${{ env.TEST_PROJECT_NAME }} -NupkgOutput ./packages/winui -Release${{ env.ENABLE_DIAGNOSTICS == 'true' && ' -EnableBinLogs -BinlogOutput ./packages/winui' || '' }}
 
-            $params = @{
-              MultiTargets = $leg.MultiTargets
-              UIFramework = $leg.UI
-              Components = $env:TEST_PROJECT_NAME
-              NupkgOutput = $output
-              Release = $true
-            }
+      - name: Verify the WinUI package
+        shell: pwsh
+        working-directory: ./
+        run: ./tooling/Test-Toolkit-Package.ps1 -Path ./packages/winui -PackageId CommunityToolkit.WinUI.${{ env.TEST_PROJECT_NAME }} -LibFolders net10.0-windows10.0.26100 -Dependencies Microsoft.WindowsAppSDK.WinUI
 
-            if ($env:ENABLE_DIAGNOSTICS -eq 'true') {
-              $params.EnableBinLogs = $true
-              $params.BinlogOutput = $output
-            }
+      # The mobile Uno targets are not packed here, as that requires installing their workloads
+      - name: Pack the Uno package
+        shell: pwsh
+        working-directory: ./
+        run: ./tooling/Build-Toolkit-Components.ps1 -MultiTargets wasm,wpf,linuxgtk -UIFramework uno -Components ${{ env.TEST_PROJECT_NAME }} -NupkgOutput ./packages/uno -Release${{ env.ENABLE_DIAGNOSTICS == 'true' && ' -EnableBinLogs -BinlogOutput ./packages/uno' || '' }}
 
-            ./tooling/Build-Toolkit-Components.ps1 @params
-
-            $packages = @(Get-ChildItem $output -Filter *.nupkg)
-            if ($packages.Count -ne 1 -or $packages[0].Name -notlike "$($leg.Id).*") {
-              throw "Expected a single '$($leg.Id)' package, found: $($packages.Name -join ', ')"
-            }
-
-            $zip = [System.IO.Compression.ZipFile]::OpenRead($packages[0].FullName)
-            try {
-              $libs = @($zip.Entries | Where-Object { $_.FullName -like 'lib/*' })
-              $folders = @($libs | ForEach-Object { $_.FullName.Split('/')[1] } | Sort-Object -Unique)
-              Write-Output "$($leg.Id) lib folders: $($folders -join ', ')"
-
-              if (($folders -join ',') -ne $leg.Lib) {
-                throw "Expected the lib folders '$($leg.Lib)' in '$($leg.Id)', found: $($folders -join ', ')"
-              }
-
-              $empty = @($libs | Where-Object { $_.Length -eq 0 })
-              if ($empty.Count -gt 0) {
-                throw "Found empty placeholder files in '$($leg.Id)' lib: $($empty.FullName -join ', ')"
-              }
-
-              # The Uwp and WinUI packages have the same lib folder, so their dependencies are what tells their binaries apart
-              $nuspec = $zip.Entries | Where-Object { $_.FullName -like '*.nuspec' }
-              $reader = [System.IO.StreamReader]::new($nuspec.Open())
-              try {
-                $dependencies = @(([xml]$reader.ReadToEnd()).package.metadata.dependencies.group.dependency.id)
-              }
-              finally {
-                $reader.Dispose()
-              }
-
-              if ($leg.Dependency -notin $dependencies) {
-                throw "Expected '$($leg.Id)' to depend on '$($leg.Dependency)', found: $($dependencies -join ', ')"
-              }
-            }
-            finally {
-              $zip.Dispose()
-            }
-          }
+      - name: Verify the Uno package
+        shell: pwsh
+        working-directory: ./
+        run: ./tooling/Test-Toolkit-Package.ps1 -Path ./packages/uno -PackageId CommunityToolkit.Uno.${{ env.TEST_PROJECT_NAME }} -LibFolders net10.0 -Dependencies Uno.WinUI
 
       - name: Artifact - Diagnostic Logs
         uses: actions/upload-artifact@v4
