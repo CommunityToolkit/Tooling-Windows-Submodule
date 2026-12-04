@@ -19,7 +19,7 @@ Shared build/sample/test infrastructure of CommunityToolkit/Windows and Communit
 - Hard-code `TargetFrameworks` in a component project to work around the MultiTarget system.
 
 ## Commands
-- Generators and their tests: `dotnet build CommunityToolkit.Tooling.sln -p:Configuration=Release`, then `dotnet test CommunityToolkit.Tooling.sln -p:Configuration=Release --no-build` (the test projects need a runtime older than the SDK in `global.json`).
+- Generators and their tests: `dotnet build CommunityToolkit.Tooling.sln -p:Configuration=Release`, then `dotnet test CommunityToolkit.Tooling.sln -p:Configuration=Release --no-build`.
 - XAML style (enforced by CI): `./ApplyXamlStyling.ps1` formats files changed in `git status`; `-Main` compares *committed* changes against `origin/main` (ignores uncommitted edits); CI runs `-Passive` over everything.
 
 ## Code conventions that bite
