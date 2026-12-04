@@ -103,6 +103,7 @@ jobs:
 
       - name: .NET Info (if diagnostics)
         if: ${{ env.ENABLE_DIAGNOSTICS == 'true' }}
+        working-directory: ./tooling
         run: dotnet --info
 
       - name: Copy props and SDK configuration to root
@@ -170,6 +171,7 @@ jobs:
 
       - name: .NET Info (if diagnostics)
         if: ${{ env.ENABLE_DIAGNOSTICS == 'true' }}
+        working-directory: ./tooling
         run: dotnet --info
 
       - name: Copy props and config files to root and setup structure
@@ -368,6 +370,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       HEADS_DIRECTORY: tooling/ProjectHeads
+      PROJECT_DIRECTORY: tooling/ProjectTemplate
       TEST_PROJECT_NAME: CiTestExp
 
     steps:
@@ -384,6 +387,7 @@ jobs:
 
       - name: .NET Info (if diagnostics)
         if: ${{ env.ENABLE_DIAGNOSTICS == 'true' }}
+        working-directory: ./tooling
         run: dotnet --info
 
       - name: Copy props and config files to root and setup structure
