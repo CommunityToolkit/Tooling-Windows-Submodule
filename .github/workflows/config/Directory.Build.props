@@ -5,6 +5,8 @@
 
     <MajorVersion>1</MajorVersion>
     <MinorVersion>0</MinorVersion>
+
+    <PackageIdPrefix>CommunityToolkit</PackageIdPrefix>
   </PropertyGroup>
 
   <PropertyGroup>

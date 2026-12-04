@@ -219,6 +219,158 @@ jobs:
           name: new-experiment-logs-${{ matrix.multitarget }}-winui${{ matrix.winui }}
           path: ./**/*.*log
 
+  # Packs a component once per UI framework, as each one has its own set of packages (Uwp, WinUI and Uno), and verifies that each package only contains what belongs to its framework
+  package:
+    runs-on: windows-2025-large
+
+    env:
+      PROJECT_DIRECTORY: tooling/ProjectTemplate
+      TEST_PROJECT_NAME: CiTestExp
+
+    steps:
+      - name: Enable git long paths
+        run: git config --system core.longpaths true
+
+      # Checks-out your repository under $GITHUB_WORKSPACE, so your job can access it
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+        with:
+          path: 'tooling'
+
+      - name: Install .NET SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: tooling/global.json
+
+      - name: Copy props and config files to root and setup structure
+        shell: pwsh
+        working-directory: ./
+        run: |
+          copy ./tooling/.github/workflows/config/* ./
+          copy ./tooling/global.json ./
+          mkdir ./components
+          mkdir ./packages
+
+      - name: Install Windows SDKs
+        shell: pwsh
+        run: ./tooling/Install-WindowsSdk.ps1
+
+      - name: Add msbuild to PATH
+        uses: microsoft/setup-msbuild@v2
+
+      - name: Install template
+        working-directory: ${{ env.PROJECT_DIRECTORY }}
+        run: dotnet new --install ./
+
+      - name: Create new experiment
+        working-directory: ./components
+        run: dotnet new ctk-component -n ${{ env.TEST_PROJECT_NAME }}
+
+      # Packing more than one UI framework at once would mix their TFMs in a package: both the script and MSBuild refuse it
+      - name: Check that mixed UI framework packages are refused
+        shell: pwsh
+        working-directory: ./
+        run: |
+          $refused = $false
+          try {
+            ./tooling/Build-Toolkit-Components.ps1 -MultiTargets all -WinUIMajorVersion 3 -Components $env:TEST_PROJECT_NAME -NupkgOutput ./packages -Release
+          }
+          catch {
+            $refused = $true
+          }
+
+          if (-not $refused) {
+            throw 'Build-Toolkit-Components.ps1 should refuse to pack the WinUI and Uno MultiTargets together.'
+          }
+
+          $project = (Get-ChildItem ./components/$env:TEST_PROJECT_NAME/src/*.csproj).FullName
+          $output = msbuild.exe $project -nologo -nowarn:MSB4011 -t:GenerateNuspec '-p:EnabledMultiTargets=wasm%3Bwasdk%3B' | Out-String
+          if ($LASTEXITCODE -eq 0 -or $output -notmatch 'Cannot pack') {
+            throw "MSBuild should refuse to pack the WinUI and Uno MultiTargets together:`n$output"
+          }
+
+          # The expected failure above must not fail the step
+          $global:LASTEXITCODE = 0
+
+      # The Uwp and WinUI packages build the same TFM, so they are packed one after the other in the same workspace to also check that nothing leaks from one to the next
+      - name: Pack and verify the packages of each UI framework
+        shell: pwsh
+        working-directory: ./
+        run: |
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+
+          # The mobile Uno targets are not packed here, as that requires installing their workloads
+          $legs = @(
+            @{ UI = 'uwp'; MultiTargets = @('all'); Id = 'CommunityToolkit.Uwp.CiTestExp'; Lib = 'net10.0-windows10.0.26100'; Dependency = 'Microsoft.UI.Xaml' },
+            @{ UI = 'winui'; MultiTargets = @('all'); Id = 'CommunityToolkit.WinUI.CiTestExp'; Lib = 'net10.0-windows10.0.26100'; Dependency = 'Microsoft.WindowsAppSDK.WinUI' },
+            @{ UI = 'uno'; MultiTargets = @('wasm', 'wpf', 'linuxgtk'); Id = 'CommunityToolkit.Uno.CiTestExp'; Lib = 'net10.0'; Dependency = 'Uno.WinUI' }
+          )
+
+          foreach ($leg in $legs) {
+            $output = "./packages/$($leg.UI)"
+            mkdir $output | Out-Null
+
+            $params = @{
+              MultiTargets = $leg.MultiTargets
+              UIFramework = $leg.UI
+              Components = $env:TEST_PROJECT_NAME
+              NupkgOutput = $output
+              Release = $true
+            }
+
+            if ($env:ENABLE_DIAGNOSTICS -eq 'true') {
+              $params.EnableBinLogs = $true
+              $params.BinlogOutput = $output
+            }
+
+            ./tooling/Build-Toolkit-Components.ps1 @params
+
+            $packages = @(Get-ChildItem $output -Filter *.nupkg)
+            if ($packages.Count -ne 1 -or $packages[0].Name -notlike "$($leg.Id).*") {
+              throw "Expected a single '$($leg.Id)' package, found: $($packages.Name -join ', ')"
+            }
+
+            $zip = [System.IO.Compression.ZipFile]::OpenRead($packages[0].FullName)
+            try {
+              $libs = @($zip.Entries | Where-Object { $_.FullName -like 'lib/*' })
+              $folders = @($libs | ForEach-Object { $_.FullName.Split('/')[1] } | Sort-Object -Unique)
+              Write-Output "$($leg.Id) lib folders: $($folders -join ', ')"
+
+              if (($folders -join ',') -ne $leg.Lib) {
+                throw "Expected the lib folders '$($leg.Lib)' in '$($leg.Id)', found: $($folders -join ', ')"
+              }
+
+              $empty = @($libs | Where-Object { $_.Length -eq 0 })
+              if ($empty.Count -gt 0) {
+                throw "Found empty placeholder files in '$($leg.Id)' lib: $($empty.FullName -join ', ')"
+              }
+
+              # The Uwp and WinUI packages have the same lib folder, so their dependencies are what tells their binaries apart
+              $nuspec = $zip.Entries | Where-Object { $_.FullName -like '*.nuspec' }
+              $reader = [System.IO.StreamReader]::new($nuspec.Open())
+              try {
+                $dependencies = @(([xml]$reader.ReadToEnd()).package.metadata.dependencies.group.dependency.id)
+              }
+              finally {
+                $reader.Dispose()
+              }
+
+              if ($leg.Dependency -notin $dependencies) {
+                throw "Expected '$($leg.Id)' to depend on '$($leg.Dependency)', found: $($dependencies -join ', ')"
+              }
+            }
+            finally {
+              $zip.Dispose()
+            }
+          }
+
+      - name: Artifact - Diagnostic Logs
+        uses: actions/upload-artifact@v4
+        if: ${{ (env.ENABLE_DIAGNOSTICS == 'true' || env.COREHOST_TRACE != '') && always() }}
+        with:
+          name: package-logs
+          path: ./**/*.*log
+
   wasm-linux:
     runs-on: ubuntu-latest
     env:
