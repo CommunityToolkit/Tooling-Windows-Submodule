@@ -32,7 +32,7 @@ For example, to only target UWP, WASM and Android:
 </Project>
 ```
 
-> **Note** WinUI 2 is only supported by the `uwp` target. All other targets (`wasdk` and the Uno Platform ones: `wasm`, `wpf`, `linuxgtk`, `macos`, `ios`, `android`) use WinUI 3. Since `uwp` and `wasdk` share the same TargetFrameworks, they can't be enabled at the same time: the `-WinUIMajorVersion` parameter of the build and solution generation scripts selects between them.
+> **Note** WinUI 2 is only supported by the `uwp` target. All other targets (`wasdk` and the Uno Platform ones: `wasm`, `wpf`, `linuxgtk`, `macos`, `ios`, `android`) use WinUI 3. Since `uwp` and `wasdk` share the same TargetFrameworks, they can't be enabled at the same time: the `-WinUIMajorVersion` parameter of the build and solution generation scripts selects between them. `-WinUIMajorVersion 3` enables both `wasdk` and the Uno targets, which is fine for solutions but not for packing (see [NuGet Packages](#nuget-packages)).
 
 
 ## ProjectReference Generation
@@ -42,3 +42,23 @@ The script `GenerateAllProjectReferences.ps1` will scan for toolkit components a
 ## NuGet Packages
 
 The `<MultiTarget>` property is used to define the `TargetFrameworks` supported by that project. Projects packed into a NuGet packages will reflect this. 
+
+Each UI framework has its own set of packages, and a package only contains the TargetFrameworks of its framework (there are no empty placeholder folders):
+
+| Package id | MultiTargets | `lib` folders |
+|---|---|---|
+| `CommunityToolkit.Uwp.*` | `uwp` | `net10.0-windows10.0.26100` |
+| `CommunityToolkit.WinUI.*` | `wasdk` | `net10.0-windows10.0.26100` |
+| `CommunityToolkit.Uno.*` | `wasm`, `wpf`, `linuxgtk`, `macos`, `ios`, `android` | `net10.0` (shared by `wasm`, `wpf` and `linuxgtk`), `net10.0-maccatalyst`, `net10.0-ios`, `net10.0-android` |
+
+`netstandard` is not tied to a UI framework: its `lib/netstandard2.0` goes in the Uwp and WinUI packages, or in the package of a component that only targets `netstandard`. It is never packed with Uno, and a component can't list it next to an Uno target. A component that lists `netstandard` next to both `uwp` and `wasdk` gets the same binary in both packages.
+
+The package id is `$(PackageIdPrefix).$(PackageIdVariant).$(ToolkitComponentName)` by default, where `PackageIdVariant` (`Uwp`, `WinUI` or `Uno`) follows the enabled MultiTargets. Packing fails if they span more than one UI framework, so pack once per framework, selecting it with `-UIFramework` (`none` is for components that only target `netstandard`):
+
+```powershell
+foreach ($ui in 'uwp', 'winui', 'uno', 'none') {
+    ./tooling/Build-Toolkit-Components.ps1 -UIFramework $ui -NupkgOutput ./packages -Release
+}
+```
+
+> **Note** Apps that target both Uno and Windows (e.g. a single-project Uno app with a `net10.0-windows10.0.*` target) must reference the Uno packages only for the Uno targets and the WinUI packages for their Windows target, using a condition on `TargetFramework`/`$(TargetPlatformIdentifier)`: the Uno packages have no Windows assets, so NuGet would otherwise pick their `net10.0` assembly for the Windows target.
