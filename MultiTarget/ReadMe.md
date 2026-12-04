@@ -49,7 +49,7 @@ Each UI framework has its own set of packages, and a package only contains the T
 |---|---|---|
 | `CommunityToolkit.Uwp.*` | `uwp` | `net10.0-windows10.0.26100` |
 | `CommunityToolkit.WinUI.*` | `wasdk` | `net10.0-windows10.0.26100` |
-| `CommunityToolkit.Uno.*` | `wasm`, `wpf`, `linuxgtk`, `macos`, `ios`, `android` | `net10.0` (shared by `wasm`, `wpf` and `linuxgtk`), `net10.0-maccatalyst`, `net10.0-ios`, `net10.0-android` |
+| `CommunityToolkit.Uno.*` | `wasm`, `wpf`, `linuxgtk`, `macos`, `ios`, `android` | `net10.0` (shared by `wasm`, `wpf` and `linuxgtk`), and the mobile ones, whose folder names carry the platform version (`net10.0-maccatalyst<version>`, `net10.0-ios<version>`, `net10.0-android<version>`, for example `net10.0-android36.0`) |
 
 `netstandard` is not tied to a UI framework: its `lib/netstandard2.0` goes in the Uwp and WinUI packages, or in the package of a component that only targets `netstandard`. It is never packed with Uno, and a component can't list it next to an Uno target. A component that lists `netstandard` next to both `uwp` and `wasdk` gets the same binary in both packages.
 
