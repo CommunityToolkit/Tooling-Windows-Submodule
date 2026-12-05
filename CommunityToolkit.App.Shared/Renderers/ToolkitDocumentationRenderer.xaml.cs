@@ -6,8 +6,8 @@ using CommunityToolkit.Tooling.SampleGen;
 using CommunityToolkit.Tooling.SampleGen.Metadata;
 using Windows.Storage;
 using Windows.System;
-using static System.Net.WebRequestMethods;
 using WinRT;
+using static System.Net.WebRequestMethods;
 
 #if !HAS_UNO
 using CommunityToolkit.WinUI.UI.Controls;
