@@ -137,11 +137,4 @@
       <_Parameter1>$(PackageProjectUrl)</_Parameter1>
     </AssemblyAttribute>
   </ItemGroup>
-
-  <!-- SourceRevisionId is only available after source control information has been initialized (e.g. through SourceLink) -->
-  <Target Name="AddCommitHashAssemblyMetadata" BeforeTargets="GetAssemblyAttributes" DependsOnTargets="InitializeSourceControlInformation">
-    <ItemGroup Condition="'$(SourceRevisionId)' != ''">
-      <AssemblyMetadata Include="CommitHash" Value="$(SourceRevisionId)" />
-    </ItemGroup>
-  </Target>
 </Project>
