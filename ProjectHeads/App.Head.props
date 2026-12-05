@@ -120,8 +120,9 @@
   <PropertyGroup>
     <AssemblyTitle>$(Product)</AssemblyTitle>
     <Description>Community Toolkit</Description>
-    <AssemblyVersion>1.0.0.0</AssemblyVersion>
-    <FileVersion>1.0.0.0</FileVersion>
+    <!-- Kept in sync with the library assemblies, see ToolkitComponent.SourceProject.props -->
+    <AssemblyVersion>$(MajorVersion).$(MinorVersion).0.0</AssemblyVersion>
+    <FileVersion>$(MajorVersion).$(MinorVersion).0.0</FileVersion>
     <GenerateRepositoryUrlAttribute>false</GenerateRepositoryUrlAttribute>
   </PropertyGroup>
 
