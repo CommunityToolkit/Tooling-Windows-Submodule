@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for more information.
 
 using Windows.UI;
+using WinRT;
 
 namespace CommunityToolkit.App.Shared;
 
@@ -31,6 +32,7 @@ public sealed partial class App : Application
     /// will be used such as when the application is launched to open a specific file.
     /// </summary>
     /// <param name="e">Details about the launch request and process.</param>
+    [DynamicWindowsRuntimeCast(typeof(Frame))]
     protected override void OnLaunched(LaunchActivatedEventArgs e)
     {
 #if WINDOWS_WINAPPSDK

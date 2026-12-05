@@ -6,6 +6,7 @@ using CommunityToolkit.Tooling.SampleGen;
 using CommunityToolkit.Tooling.SampleGen.Metadata;
 using Windows.Storage;
 using Windows.System;
+using WinRT;
 using static System.Net.WebRequestMethods;
 
 #if !HAS_UNO
@@ -137,6 +138,8 @@ public sealed partial class ToolkitDocumentationRenderer : Page
         }
     }
 
+    [DynamicWindowsRuntimeCast(typeof(ComboBox))]
+    [DynamicWindowsRuntimeCast(typeof(UIElement))]
     private void SampleSelectionBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
         if (sender is ComboBox comboBox && comboBox.SelectedItem is ToolkitSampleMetadata metadata)
