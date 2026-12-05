@@ -1,6 +1,7 @@
 <!-- Common props for any deployable app project head. -->
 <Project>
   <Import Project="$(MSBuildThisFileDirectory)\..\MultiTarget\Extra.props" />
+  <Import Project="$(MSBuildThisFileDirectory)\..\MultiTarget\Version.props" />
   <Import Project="$(ToolingDirectory)\MultiTarget\GlobalUsings.props" />
 
   <!-- Shared project -->
