@@ -22,9 +22,6 @@
 
   <PropertyGroup>
     <IsAotCompatible Condition="$([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'net8.0'))">true</IsAotCompatible>
-
-        <!-- IsAotCompatible would otherwise also mark the assembly as trimmable (IsTrimmable metadata), which changes how consumers using partial trimming treat it -->
-        <IsTrimmable Condition="'$(IsTrimmable)' == ''">false</IsTrimmable>
   </PropertyGroup>
 
   <!--
