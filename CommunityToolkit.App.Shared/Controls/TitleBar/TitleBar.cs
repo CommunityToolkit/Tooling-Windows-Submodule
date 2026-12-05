@@ -2,6 +2,8 @@
 // The .NET Foundation licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for more information.
 
+using WinRT;
+
 namespace CommunityToolkit.App.Shared.Controls;
 
 [TemplateVisualState(Name = BackButtonVisibleState, GroupName = BackButtonStates)]
@@ -70,6 +72,8 @@ public partial class TitleBar : Control
         this.DefaultStyleKey = typeof(TitleBar);
     }
 
+    [DynamicWindowsRuntimeCast(typeof(ColumnDefinition))]
+    [DynamicWindowsRuntimeCast(typeof(Button))]
     protected override void OnApplyTemplate()
     {
         PART_LeftPaddingColumn = GetTemplateChild(nameof(PART_LeftPaddingColumn)) as ColumnDefinition;

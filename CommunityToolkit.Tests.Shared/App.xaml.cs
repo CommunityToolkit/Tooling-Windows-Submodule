@@ -27,6 +27,8 @@ using Microsoft.UI.Xaml.Navigation;
 using Microsoft.VisualStudio.TestTools.UnitTesting.AppContainer;
 #endif
 
+using WinRT;
+
 namespace CommunityToolkit.Tests;
 
 /// <summary>
@@ -45,6 +47,7 @@ public sealed partial class App : Application
     // Holder for test content to abstract Window.Current.Content
     public static FrameworkElement? ContentRoot
     {
+        [DynamicWindowsRuntimeCast(typeof(FrameworkElement))]
         get => currentWindow.Content as FrameworkElement;
         set => currentWindow.Content = value;
     }
@@ -76,6 +79,7 @@ public sealed partial class App : Application
     /// will be used such as when the application is launched to open a specific file.
     /// </summary>
     /// <param name="e">Details about the launch request and process.</param>
+    [DynamicWindowsRuntimeCast(typeof(Frame))]
     protected override void OnLaunched(LaunchActivatedEventArgs e)
     {
 #if WINAPPSDK

@@ -1,4 +1,9 @@
 <Project>
+  <PropertyGroup>
+    <!-- Enable the most extensive AOT/trimming analysis from the CsWinRT analyzers for all projects (libraries, heads and tests) -->
+    <CsWinRTAotWarningLevel>3</CsWinRTAotWarningLevel>
+  </PropertyGroup>
+
   <PropertyGroup Condition="'$(IsWinAppSdk)' == 'true' OR '$(IsUwp)' == 'true'">
     <!--
     For net5.0+ targets, TargetPlatformMinVersion was renamed to SupportedOSPlatformVersion. See https://github.com/dotnet/designs/pull/157
@@ -9,12 +14,14 @@
     <TargetPlatformMinVersion>10.0.17763.0</TargetPlatformMinVersion>
     <SupportedOSPlatformVersion>$(TargetPlatformMinVersion)</SupportedOSPlatformVersion>
     <TargetPlatformVersion>10.0.26100.0</TargetPlatformVersion>
+
+    <!-- Matching Windows SDK projections for CsWinRT 2.3.1 (net9.0+). Required, as the default would ship a different 'WinRT.Runtime.dll'. -->
+    <WindowsSdkPackageVersion>10.0.26100.87</WindowsSdkPackageVersion>
     
     <Platforms>x86;x64;arm64</Platforms>
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(IsUwp)' == 'true'">
-    <WindowsSdkPackageVersion>10.0.26100.57</WindowsSdkPackageVersion>
     <RuntimeIdentifiers>win-x86;win-x64;win-arm64</RuntimeIdentifiers>
   </PropertyGroup>
 

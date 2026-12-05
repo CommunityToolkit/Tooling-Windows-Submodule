@@ -15,6 +15,7 @@ using Microsoft.UI.Xaml.Data;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Navigation;
+using WinRT;
 
 namespace CommunityToolkit.App.Shared.Renderers;
 
@@ -79,6 +80,7 @@ public sealed partial class ToolkitSampleRenderer : Page
     /// </summary>
     public UIElement? SampleControlInstance
     {
+        [DynamicWindowsRuntimeCast(typeof(UIElement))]
         get => (UIElement?)GetValue(SampleControlInstanceProperty);
         set => SetValue(SampleControlInstanceProperty, value);
     }
@@ -88,6 +90,7 @@ public sealed partial class ToolkitSampleRenderer : Page
     /// </summary>
     public UIElement? SampleOptionsPaneInstance
     {
+        [DynamicWindowsRuntimeCast(typeof(UIElement))]
         get => (UIElement?)GetValue(SampleOptionsPaneInstanceProperty);
         set => SetValue(SampleOptionsPaneInstanceProperty, value);
     }
@@ -135,6 +138,7 @@ public sealed partial class ToolkitSampleRenderer : Page
         Metadata = (ToolkitSampleMetadata)e.Parameter;
     }
 
+    [DynamicWindowsRuntimeCast(typeof(UIElement))]
     private async Task LoadData()
     {
         if (Metadata is null)

@@ -6,6 +6,7 @@ using CommunityToolkit.App.Shared.Renderers;
 using CommunityToolkit.Tooling.SampleGen.Metadata;
 using CommunityToolkit.App.Shared.Helpers;
 using Microsoft.UI.Xaml.Controls;
+using WinRT;
 
 namespace CommunityToolkit.App.Shared.Pages;
 
@@ -62,6 +63,7 @@ public sealed partial class Shell : Page
         }
     }
 
+    [DynamicWindowsRuntimeCast(typeof(NavigationViewItem))]
     private void NavView_ItemInvoked(MUXC.NavigationView sender, MUXC.NavigationViewItemInvokedEventArgs args)
     {
         var selectedItem = (MUXC.NavigationViewItem)args.InvokedItemContainer;
@@ -125,6 +127,7 @@ public sealed partial class Shell : Page
         }
     }
 
+    [DynamicWindowsRuntimeCast(typeof(NavigationViewItem))]
     public void EnsureNavigationSelection(string? FilePath)
     {
         foreach (object rawCategory in this.NavView.MenuItems)

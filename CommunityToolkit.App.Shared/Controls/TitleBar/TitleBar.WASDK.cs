@@ -5,6 +5,7 @@
 #if WINDOWS_WINAPPSDK
 using Microsoft.UI;
 using Microsoft.UI.Windowing;
+using WinRT;
 
 namespace CommunityToolkit.App.Shared.Controls;
 
@@ -28,6 +29,9 @@ public partial class TitleBar : Control
     ColumnDefinition? PART_RightDragColumn;
     StackPanel? PART_TitleHolder;
 
+    [DynamicWindowsRuntimeCast(typeof(FrameworkElement))]
+    [DynamicWindowsRuntimeCast(typeof(ColumnDefinition))]
+    [DynamicWindowsRuntimeCast(typeof(StackPanel))]
     private void SetWASDKTitleBar()
     {
         if (this.Window == null)

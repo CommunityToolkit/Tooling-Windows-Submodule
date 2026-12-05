@@ -2,6 +2,7 @@
 // The .NET Foundation licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for more information.
 using CommunityToolkit.Tooling.SampleGen.Metadata;
+using WinRT;
 
 namespace CommunityToolkit.App.Shared.Helpers;
 
@@ -37,6 +38,7 @@ public static class NavigationViewHelper
         }
     }
 
+    [DynamicWindowsRuntimeCast(typeof(Style))]
     private static IEnumerable<MUXC.NavigationViewItem> GenerateSampleNavItems(IEnumerable<ToolkitFrontMatter> sampleMetadata)
     {
         foreach (var metadata in sampleMetadata.OrderBy(meta => meta.Title))
@@ -61,6 +63,7 @@ public static class NavigationViewHelper
         }
     }
 
+    [DynamicWindowsRuntimeCast(typeof(Style))]
     private static IEnumerable<GroupNavigationItemData> GenerateSubcategoryNavItems(IEnumerable<ToolkitFrontMatter> sampleMetadata)
     {
         var samplesBySubcategory = sampleMetadata.GroupBy(x => x.Subcategory)
