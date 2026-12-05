@@ -10,6 +10,7 @@ Shared build/sample/test infrastructure of CommunityToolkit/Windows and Communit
 ## MultiTarget in brief (details: `.github/instructions/multitarget.instructions.md`)
 - A component's `<MultiTarget>` lists what it *can* target; scripts write the *enabled* set into `MultiTarget/EnabledMultiTargets.props`; `TargetFrameworks` is the result. Uno targets (`wasm`, `wpf`, `linuxgtk`, `macos`, `ios`, `android`) are enabled only this way, never by declaring Uno TFMs in a component.
 - `uwp` (WinUI 2) and `wasdk` (WinUI 3) share the same TFMs, so they must never be *enabled* together (unsupported, not blocked everywhere). `-WinUIMajorVersion`/`-winui` picks: 2 keeps `uwp` (+ `netstandard`), 3 keeps everything except `uwp`. Uno means WinUI 3 (`Uno.WinUI`) only.
+- Each UI framework has its own packages (`CommunityToolkit.Uwp.*`, `.WinUI.*`, `.Uno.*`) and a package never mixes their TFMs. `-winui 3` spans WinUI and Uno, which is fine for solutions but cannot be packed: pack once per framework with `-UIFramework` (see `MultiTarget/ReadMe.md`, "NuGet Packages").
 - With default arguments the scripts resolve to WinUI 3 and silently drop `uwp`. Ask for UWP explicitly (`-MultiTargets uwp` or `-winui 2`).
 
 ## Never
@@ -17,6 +18,7 @@ Shared build/sample/test infrastructure of CommunityToolkit/Windows and Communit
 - Add or hand-edit generated, git-ignored output: `*.slnx`/`*.sln` (except `CommunityToolkit.Tooling.sln`), `heads/`, `MultiTarget/Generated/`. They are deleted and regenerated on each script run. If a script fails, fix the script or template instead of hand-writing solutions, heads or project references.
 - Re-introduce removed support: legacy UWP (`uap10.0`), MSBuild.Sdk.Extras, SlnGen, Uno on WinUI 2 (the `Uno.UI` package, `UseUnoWinUI.ps1`), or `net8.0`/`net9.0` target frameworks (modern .NET is `net10.0` only; `netstandard2.0` stays for the generators and the `netstandard` MultiTarget). The `Uno.UI.Adapter.*` logging package in the wasm head is unrelated and fine.
 - Hard-code `TargetFrameworks` in a component project to work around the MultiTarget system.
+- Pack TFMs of different UI frameworks into one package, or add placeholder (`_._`) lib folders to steer NuGet/XAML compiler asset selection: the per-framework package split (`EnsureSingleUIFrameworkPackage`) exists so they aren't needed.
 
 ## Commands
 - Generators and their tests: `dotnet build CommunityToolkit.Tooling.sln -p:Configuration=Release`, then `dotnet test CommunityToolkit.Tooling.sln -p:Configuration=Release --no-build`.

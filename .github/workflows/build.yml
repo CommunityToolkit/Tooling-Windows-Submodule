@@ -103,6 +103,7 @@ jobs:
 
       - name: .NET Info (if diagnostics)
         if: ${{ env.ENABLE_DIAGNOSTICS == 'true' }}
+        working-directory: ./tooling
         run: dotnet --info
 
       - name: Copy props and SDK configuration to root
@@ -170,6 +171,7 @@ jobs:
 
       - name: .NET Info (if diagnostics)
         if: ${{ env.ENABLE_DIAGNOSTICS == 'true' }}
+        working-directory: ./tooling
         run: dotnet --info
 
       - name: Copy props and config files to root and setup structure
@@ -179,10 +181,6 @@ jobs:
           copy ./tooling/.github/workflows/config/* ./
           copy ./tooling/global.json ./
           mkdir ./components
-
-      - name: Install Windows SDKs
-        shell: pwsh
-        run: ./tooling/Install-WindowsSdk.ps1
 
       - name: Add msbuild to PATH
         uses: microsoft/setup-msbuild@v2
@@ -204,8 +202,9 @@ jobs:
         working-directory: ./${{ env.TEST_PROJECT_DIRECTORY }}
         run: msbuild.exe ${{ env.TEST_PROJECT_NAME }}.slnx /restore /nowarn:MSB4011 -p:Configuration=Release /m ${{ env.ENABLE_DIAGNOSTICS == 'true' && '/bl' || '' }} /v:${{ env.MSBUILD_VERBOSITY }}
 
-      # Run tests
+      # Run tests (only the uwp and wasdk legs have tests)
       - name: Setup VSTest Path
+        if: ${{ matrix.multitarget == 'uwp' || matrix.multitarget == 'wasdk' }}
         uses: darenm/setup-vstest@3a16d909a1f3bbc65b52f8270d475d905e7d3e44
 
       - name: Run tests in the generated experiment against ${{ matrix.multitarget }}
@@ -219,10 +218,99 @@ jobs:
           name: new-experiment-logs-${{ matrix.multitarget }}-winui${{ matrix.winui }}
           path: ./**/*.*log
 
+  # Packs a component once per UI framework, as each one has its own set of packages (Uwp, WinUI and Uno), and verifies that each package only contains what belongs to its framework
+  package:
+    runs-on: windows-2025-large
+
+    env:
+      PROJECT_DIRECTORY: tooling/ProjectTemplate
+      TEST_PROJECT_NAME: CiTestExp
+
+    steps:
+      - name: Enable git long paths
+        run: git config --system core.longpaths true
+
+      # Checks-out your repository under $GITHUB_WORKSPACE, so your job can access it
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+        with:
+          path: 'tooling'
+
+      - name: Install .NET SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: tooling/global.json
+
+      - name: Copy props and config files to root and setup structure
+        shell: pwsh
+        working-directory: ./
+        run: |
+          copy ./tooling/.github/workflows/config/* ./
+          copy ./tooling/global.json ./
+          mkdir ./components
+          mkdir ./packages/uwp, ./packages/winui, ./packages/uno
+
+      - name: Add msbuild to PATH
+        uses: microsoft/setup-msbuild@v2
+
+      - name: Install template
+        working-directory: ${{ env.PROJECT_DIRECTORY }}
+        run: dotnet new --install ./
+
+      - name: Create new experiment
+        working-directory: ./components
+        run: dotnet new ctk-component -n ${{ env.TEST_PROJECT_NAME }}
+
+      # Packing more than one UI framework at once would mix their TFMs in a package: both the script and MSBuild refuse it
+      - name: Check that mixed UI framework packs are refused
+        shell: pwsh
+        working-directory: ./
+        run: ./tooling/Test-Toolkit-Pack-Refusal.ps1 -Component ${{ env.TEST_PROJECT_NAME }}
+
+      # The Uwp and WinUI packages build the same TFM, so they are packed one after the other in this same workspace to also check that nothing leaks from one to the next
+      - name: Pack the Uwp package
+        shell: pwsh
+        working-directory: ./
+        run: ./tooling/Build-Toolkit-Components.ps1 -UIFramework uwp -Components ${{ env.TEST_PROJECT_NAME }} -NupkgOutput ./packages/uwp -Release${{ env.ENABLE_DIAGNOSTICS == 'true' && ' -EnableBinLogs -BinlogOutput ./packages/uwp' || '' }}
+
+      - name: Verify the Uwp package
+        shell: pwsh
+        working-directory: ./
+        run: ./tooling/Test-Toolkit-Package.ps1 -Path ./packages/uwp -PackageId CommunityToolkit.Uwp.${{ env.TEST_PROJECT_NAME }} -LibFolders net10.0-windows10.0.26100 -Dependencies Microsoft.UI.Xaml
+
+      - name: Pack the WinUI package
+        shell: pwsh
+        working-directory: ./
+        run: ./tooling/Build-Toolkit-Components.ps1 -UIFramework winui -Components ${{ env.TEST_PROJECT_NAME }} -NupkgOutput ./packages/winui -Release${{ env.ENABLE_DIAGNOSTICS == 'true' && ' -EnableBinLogs -BinlogOutput ./packages/winui' || '' }}
+
+      - name: Verify the WinUI package
+        shell: pwsh
+        working-directory: ./
+        run: ./tooling/Test-Toolkit-Package.ps1 -Path ./packages/winui -PackageId CommunityToolkit.WinUI.${{ env.TEST_PROJECT_NAME }} -LibFolders net10.0-windows10.0.26100 -Dependencies Microsoft.WindowsAppSDK.WinUI
+
+      # The mobile Uno targets are not packed here, as that requires installing their workloads
+      - name: Pack the Uno package
+        shell: pwsh
+        working-directory: ./
+        run: ./tooling/Build-Toolkit-Components.ps1 -MultiTargets wasm,wpf,linuxgtk -UIFramework uno -Components ${{ env.TEST_PROJECT_NAME }} -NupkgOutput ./packages/uno -Release${{ env.ENABLE_DIAGNOSTICS == 'true' && ' -EnableBinLogs -BinlogOutput ./packages/uno' || '' }}
+
+      - name: Verify the Uno package
+        shell: pwsh
+        working-directory: ./
+        run: ./tooling/Test-Toolkit-Package.ps1 -Path ./packages/uno -PackageId CommunityToolkit.Uno.${{ env.TEST_PROJECT_NAME }} -LibFolders net10.0 -Dependencies Uno.WinUI
+
+      - name: Artifact - Diagnostic Logs
+        uses: actions/upload-artifact@v4
+        if: ${{ (env.ENABLE_DIAGNOSTICS == 'true' || env.COREHOST_TRACE != '') && always() }}
+        with:
+          name: package-logs
+          path: ./**/*.*log
+
   wasm-linux:
     runs-on: ubuntu-latest
     env:
       HEADS_DIRECTORY: tooling/ProjectHeads
+      PROJECT_DIRECTORY: tooling/ProjectTemplate
       TEST_PROJECT_NAME: CiTestExp
 
     steps:
@@ -239,6 +327,7 @@ jobs:
 
       - name: .NET Info (if diagnostics)
         if: ${{ env.ENABLE_DIAGNOSTICS == 'true' }}
+        working-directory: ./tooling
         run: dotnet --info
 
       - name: Copy props and config files to root and setup structure

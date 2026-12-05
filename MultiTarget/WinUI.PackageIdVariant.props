@@ -1,12 +1,27 @@
 <Project>
   <!--
-    Selects the WinUI variant used for the package id of a library project.
-    WinUI 2 is only supported by the native 'uwp' MultiTarget, while WinUI 3 is used by 'wasdk' and by all Uno targets.
+    Selects the UI framework variant used for the package id of a library project: 'Uwp' (WinUI 2), 'WinUI' (WinUI 3 / Windows App SDK) or 'Uno'.
+    Each UI framework has its own set of packages, so a package never mixes TargetFrameworks from different frameworks:
+      - Uwp: the 'uwp' MultiTarget.
+      - WinUI: the 'wasdk' MultiTarget.
+      - Uno: the 'wasm', 'wpf', 'linuxgtk', 'macos', 'ios' and 'android' MultiTargets.
+    'netstandard' doesn't belong to any framework: it is packed along with whichever set is being built.
     The 'uwp' and 'wasdk' MultiTargets share the same TargetFrameworks, so they are never enabled together.
-    This uses the enabled MultiTargets as the source of truth as it is also available in the outer build, which has no TargetFramework.
+    This uses the active MultiTargets (see EnabledTargetFrameworks.props) as the source of truth as they are also available in the outer build,
+    which has no TargetFramework. Falls back to 'WinUI' if none is active (e.g. for netstandard-only projects).
   -->
   <PropertyGroup Condition="'$(PackageIdVariant)' == ''">
-    <PackageIdVariant Condition="$(EnabledMultiTargets.Contains('uwp')) AND !$(EnabledMultiTargets.Contains('wasdk'))">Uwp</PackageIdVariant>
+    <PackageIdVariant Condition="'$(IsWasdkMultiTargetActive)' == 'true'">WinUI</PackageIdVariant>
+    <PackageIdVariant Condition="'$(PackageIdVariant)' == '' AND '$(IsUwpMultiTargetActive)' == 'true'">Uwp</PackageIdVariant>
+    <PackageIdVariant Condition="'$(PackageIdVariant)' == '' AND '$(IsUnoMultiTargetActive)' == 'true'">Uno</PackageIdVariant>
     <PackageIdVariant Condition="'$(PackageIdVariant)' == ''">WinUI</PackageIdVariant>
   </PropertyGroup>
+
+  <!-- Packages can't contain TargetFrameworks from more than one UI framework: pack one set at a time (e.g. Build-Toolkit-Components.ps1 -UIFramework). -->
+  <Target Name="EnsureSingleUIFrameworkPackage" BeforeTargets="GenerateNuspec" Condition="'$(IsPackable)' == 'true'">
+    <Error Condition="('$(IsUwpMultiTargetActive)' == 'true' AND '$(IsWasdkMultiTargetActive)' == 'true') OR
+                      ('$(IsUwpMultiTargetActive)' == 'true' AND '$(IsUnoMultiTargetActive)' == 'true') OR
+                      ('$(IsWasdkMultiTargetActive)' == 'true' AND '$(IsUnoMultiTargetActive)' == 'true')"
+           Text="Cannot pack '$(MSBuildProjectName)': the enabled MultiTargets ($(EnabledMultiTargets)) span more than one UI framework (uwp, wasdk and Uno each have their own packages). Enable the MultiTargets of a single UI framework, e.g. with Build-Toolkit-Components.ps1 -UIFramework uwp|winui|uno." />
+  </Target>
 </Project>

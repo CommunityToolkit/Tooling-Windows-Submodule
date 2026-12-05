@@ -19,7 +19,7 @@
     The name of the components to generate project and solution references for. Defaults to an empty string.
 
 .PARAMETER WinUIMajorVersion
-    Specifies the WinUI major version to use. WinUI 2 is only supported by 'uwp', while WinUI 3 is supported by 'wasdk' and all Uno targets. If not specified, WinUI 2 is used when only 'uwp' is requested, otherwise WinUI 3. Also decides the package id and dependency variant.
+    Specifies the WinUI major version to use. WinUI 2 is only supported by 'uwp', while WinUI 3 is supported by 'wasdk' and all Uno targets. If not specified, WinUI 2 is used when only 'uwp' is requested, otherwise WinUI 3.
 
 .PARAMETER UseDiagnostics
     Print the contents of the generated solution file.

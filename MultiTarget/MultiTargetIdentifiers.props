@@ -49,10 +49,6 @@
 
     <IsUno Condition="'$(IsWasm)' == 'true' OR '$(IsWpf)' == 'true' OR '$(IsGtk)' == 'true' OR '$(IsDroid)' == 'true' OR '$(IsMacOS)' == 'true' OR '$(IsiOS)' == 'true'">true</IsUno>
 
-    <!--
-      Provide an opt-out switch for https://github.com/CommunityToolkit/Tooling-Windows-Submodule/issues/185.
-    -->
-    <EnableXamlCompilerMismatchedTfmUnoWorkaround Condition="'$(EnableXamlCompilerMismatchedTfmUnoWorkaround)' == ''">true</EnableXamlCompilerMismatchedTfmUnoWorkaround>
 
     <!-- WinUI 2 is only supported on UWP, while WinUI 3 is used by WinAppSDK and Uno. -->
     <WinUIMajorVersion Condition="'$(IsUwp)' == 'true'">2</WinUIMajorVersion>

@@ -11,7 +11,7 @@ They can also be used as a starting point for a custom repository that uses the 
 
 ### Directory.Build.props
 
-Contains properties like `RepositoryDirectory` and `ToolingDirectory` which are used within the property files of the tooling module to understand the proper path setup for dependencies and references.
+Contains properties like `RepositoryDirectory` and `ToolingDirectory` which are used within the property files of the tooling module to understand the proper path setup for dependencies and references. It also sets `PackageIdPrefix`, which is needed to pack components (package ids are `<prefix>.<Uwp|WinUI|Uno>.<Name>` and can't start with a dot).
 
 ### nuget.config
 
