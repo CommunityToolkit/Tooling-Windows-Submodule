@@ -47,7 +47,4 @@
     <ItemGroup Condition="'$(IsWasmHead)' == 'true'">
         <PackageReference Include="Uno.WinUI.WebAssembly" Version="$(CommonUnoPackageVersion)" />
     </ItemGroup>
-
-    <!-- Polyfill for the CsWinRT '[DynamicWindowsRuntimeCast]' attribute, which is not available on Uno -->
-    <Import Project="$(MSBuildThisFileDirectory)\..\Uno.CsWinRT2Polyfills.targets" />
 </Project>

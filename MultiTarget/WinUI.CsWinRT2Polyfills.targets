@@ -1,17 +1,26 @@
 <Project>
     <!--
-        Generates a polyfill for the CsWinRT '[DynamicWindowsRuntimeCast]' attribute on Uno, where it isn't available,
-        so that shared code can use it on all platforms. This is adapted from the CsWinRT polyfills targets:
+        Generates a polyfill for the CsWinRT '[DynamicWindowsRuntimeCast]' attribute in projects where CsWinRT doesn't provide it,
+        so that code shared with UWP / WinUI 3 projects can use it on all platforms. This is adapted from the CsWinRT polyfills targets:
         https://github.com/microsoft/CsWinRT/blob/staging/3.0/nuget/Microsoft.Windows.CsWinRT.CsWinRT2Polyfills.targets
+
+        This is controlled by the 'CsWinRTGenerateVersion2PolyfillAttributes' property (same name as in CsWinRT 3.0). If not set, it is
+        enabled for Uno projects, and for any other target (e.g. 'netstandard2.0') of a project that also multi-targets UWP or WinUI 3.
+        Projects can set it to 'true' to opt in elsewhere, or to 'false' to opt out. Never copy this attribute into a project manually.
 
         The attribute is conditional on a symbol that is never defined, so it is erased at compile time.
         The target intentionally has no 'Inputs'/'Outputs', as the 'Compile' item must be added on every build
         (the file itself is only rewritten when its contents change).
     -->
+    <PropertyGroup Condition="'$(CsWinRTGenerateVersion2PolyfillAttributes)' == ''">
+        <CsWinRTGenerateVersion2PolyfillAttributes Condition="'$(IsUno)' == 'true'">true</CsWinRTGenerateVersion2PolyfillAttributes>
+        <CsWinRTGenerateVersion2PolyfillAttributes Condition="'$(IsUwp)' != 'true' AND '$(IsWinAppSdk)' != 'true' AND ('$(MultiTargetsUwp)' == 'true' OR '$(MultiTargetsWasdk)' == 'true')">true</CsWinRTGenerateVersion2PolyfillAttributes>
+    </PropertyGroup>
+
     <Target Name="GenerateDynamicWindowsRuntimeCastAttribute"
             BeforeTargets="BeforeCompile;CoreCompile"
             DependsOnTargets="PrepareForBuild"
-            Condition="'$(IsUno)' == 'true' AND '$(Language)' == 'C#'">
+            Condition="'$(CsWinRTGenerateVersion2PolyfillAttributes)' == 'true' AND '$(Language)' == 'C#'">
 
         <PropertyGroup>
             <GeneratedDynamicWindowsRuntimeCastAttributeFile Condition="'$(GeneratedDynamicWindowsRuntimeCastAttributeFile)' == ''">$(IntermediateOutputPath)$(MSBuildProjectName).DynamicWindowsRuntimeCastAttribute.g.cs</GeneratedDynamicWindowsRuntimeCastAttributeFile>
