@@ -9,7 +9,7 @@ Mirrors the `new-experiment`, `project-template`, `package` and `wasm-linux` job
 
 ## Prerequisites
 - Visual Studio MSBuild on `PATH` (`GenerateSingleSolution.ps1` waits for a keypress otherwise): prepend `<VS>\MSBuild\Current\Bin\amd64` or use a Developer shell. .NET SDK per `global.json`; workloads and Windows SDK per `ReadMe.md` ("Build Requirements").
-- `vstest.console.exe` from Visual Studio (`Common7\IDE\CommonExtensions\Microsoft\TestWindow\`); CI locates it with the installed `vswhere.exe -latest -find` and adds its directory to `GITHUB_PATH`.
+- `vstest.console.exe` from Visual Studio (`Common7\IDE\CommonExtensions\Microsoft\TestWindow\`); CI adds it to `PATH` with `Add-VSTestToPath.ps1`.
 
 ## 1. Build the layout in a throwaway, short root (e.g. `C:\wt`)
 The scripts mutate the `tooling` folder they run from, so never run them from your working checkout. Copy it, including uncommitted edits, into a *new* root (from the repo root: `robocopy . C:\wt\tooling /E /XD .git bin obj /XF .git`; the folder must be named `tooling`), then add what the consumer repos normally provide:

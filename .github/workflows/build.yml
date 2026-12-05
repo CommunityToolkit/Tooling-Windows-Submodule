@@ -206,12 +206,8 @@ jobs:
       - name: Setup VSTest Path
         if: ${{ matrix.multitarget == 'uwp' || matrix.multitarget == 'wasdk' }}
         shell: pwsh
-        run: |
-          $vstest = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -find 'Common7\IDE\CommonExtensions\Microsoft\TestWindow\vstest.console.exe'
-          if ($LASTEXITCODE -ne 0 -or !$vstest) {
-            throw 'Unable to find vstest.console.exe in the latest Visual Studio installation.'
-          }
-          Split-Path -Parent $vstest | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+        working-directory: ./
+        run: ./tooling/Add-VSTestToPath.ps1
 
       - name: Run tests in the generated experiment against ${{ matrix.multitarget }}
         if: ${{ matrix.multitarget == 'uwp' || matrix.multitarget == 'wasdk' }}
