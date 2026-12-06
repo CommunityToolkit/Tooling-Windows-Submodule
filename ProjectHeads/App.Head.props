@@ -81,6 +81,23 @@
     </When>
   </Choose>
 
+  <!--
+    The Labs MarkdownTextBlock renders the documentation on all the heads: the local component project when the repository provides it, a Labs
+    preview package otherwise. The version pinned here is a PullRequests feed preview (built against Uno 7), replace it with a published one once available.
+  -->
+  <Choose>
+    <When Condition="'$(ToolkitMarkdownTextBlockSourceProject)' == ''">
+      <ItemGroup>
+        <PackageReference Include="CommunityToolkit.Labs.$(DependencyVariant).Controls.MarkdownTextBlock" Version="0.1.261206-pull-840.2765"/>
+      </ItemGroup>
+    </When>
+    <When Condition="'$(IsSingleExperimentHead)' == 'true' and $(MSBuildProjectName.StartsWith('MarkdownTextBlock')) == 'false'">
+      <ItemGroup>
+        <ProjectReference Include="$(ToolkitMarkdownTextBlockSourceProject)"/>
+      </ItemGroup>
+    </When>
+  </Choose>
+
   <!-- Content inclusion -->
   <!-- See https://github.com/CommunityToolkit/Labs-Windows/issues/142 -->
   <ItemGroup Condition="'$(IsAllExperimentHead)' == 'true'">

@@ -9,10 +9,6 @@ using Windows.System;
 using WinRT;
 using static System.Net.WebRequestMethods;
 
-#if !HAS_UNO
-using CommunityToolkit.WinUI.UI.Controls;
-#endif
-
 #nullable enable
 
 namespace CommunityToolkit.App.Shared.Renderers;
