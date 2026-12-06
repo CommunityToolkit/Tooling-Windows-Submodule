@@ -26,11 +26,11 @@
   </ItemGroup>
 
   <!-- Sample App Toolkit Dependencies -->
-  <!-- The version pinned below must be bumped together with DependencyVariant in App.Head.Uno.props once CommunityToolkit.Uno.* packages are published -->
+  <!-- The version pinned below is a PullRequests feed preview built against Uno 7, replace it with a published preview once available. It is shared by all the DependencyVariant values -->
   <Choose>
     <When Condition="'$(ToolkitConvertersSourceProject)' == ''">
       <ItemGroup>
-        <PackageReference Include="CommunityToolkit.$(DependencyVariant).Converters" Version="8.3.260402-preview2"/>
+        <PackageReference Include="CommunityToolkit.$(DependencyVariant).Converters" Version="8.3.261205-pull-916.1968"/>
       </ItemGroup>
     </When>
     <!-- This is tripping up the linux build using dotnet build as we have a duplicate reference 
@@ -47,7 +47,7 @@
   <Choose>
     <When Condition="'$(ToolkitSettingsControlsSourceProject)' == ''">
       <ItemGroup>
-        <PackageReference Include="CommunityToolkit.$(DependencyVariant).Controls.SettingsControls" Version="8.3.260402-preview2"/>
+        <PackageReference Include="CommunityToolkit.$(DependencyVariant).Controls.SettingsControls" Version="8.3.261205-pull-916.1968"/>
       </ItemGroup>
     </When>
     <When Condition="'$(IsSingleExperimentHead)' == 'true' and $(MSBuildProjectName.StartsWith('SettingsControls')) == 'false'">
@@ -59,7 +59,7 @@
   <Choose>
     <When Condition="'$(ToolkitExtensionsSourceProject)' == ''">
       <ItemGroup>
-        <PackageReference Include="CommunityToolkit.$(DependencyVariant).Extensions" Version="8.3.260402-preview2"/>
+        <PackageReference Include="CommunityToolkit.$(DependencyVariant).Extensions" Version="8.3.261205-pull-916.1968"/>
       </ItemGroup>
     </When>
     <When Condition="'$(IsSingleExperimentHead)' == 'true' and $(MSBuildProjectName.StartsWith('Extensions')) == 'false'">
@@ -71,7 +71,7 @@
   <Choose>
     <When Condition="'$(ToolkitTriggersSourceProject)' == ''">
       <ItemGroup>
-        <PackageReference Include="CommunityToolkit.$(DependencyVariant).Triggers" Version="8.3.260402-preview2"/>
+        <PackageReference Include="CommunityToolkit.$(DependencyVariant).Triggers" Version="8.3.261205-pull-916.1968"/>
       </ItemGroup>
     </When>
     <When Condition="'$(IsSingleExperimentHead)' == 'true' and $(MSBuildProjectName.StartsWith('Triggers')) == 'false'">

@@ -1,10 +1,6 @@
 <Project>
   <PropertyGroup>
-    <!--
-      The preview toolkit packages pinned in App.Head.props predate the split into one set of packages per UI framework (CommunityToolkit.Uno.*), so they
-      still ship their Uno assets in the WinUI packages. Once a version that includes the Uno packages is published, bump that version and set this to Uno.
-    -->
-    <DependencyVariant>WinUI</DependencyVariant>
+    <DependencyVariant>Uno</DependencyVariant>
   </PropertyGroup>
 
   <Import Project="$(MSBuildThisFileDirectory)\App.Head.props" />
