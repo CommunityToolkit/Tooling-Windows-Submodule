@@ -3,7 +3,9 @@
 // See the LICENSE file in the project root for more information.
 
 #if HAS_UNO
-    using ToolkitMTB = Microsoft.UI.Xaml.Controls.TextBlock;
+    using CommunityToolkit.WinUI.Controls;
+    using Microsoft.UI.Text;
+    using ToolkitMTB = CommunityToolkit.WinUI.Controls.MarkdownTextBlock;
 #else
     using ToolkitMTB = CommunityToolkit.WinUI.UI.Controls.MarkdownTextBlock;
 #endif
@@ -11,25 +13,64 @@
 namespace CommunityToolkit.App.Shared.Renderers;
 
 /// <summary>
-/// Provide an abstraction around the Toolkit MarkdownTextBlock for WinUI 3 in the same namespace (until 8.0) as well as a polyfill for Uno, which displays the raw text.
+/// Provide an abstraction around the Toolkit MarkdownTextBlock for WinUI 3 and Uno in the same namespace (until 8.0).
+/// On Uno this wraps the Labs MarkdownTextBlock, with the same typography as the one set in ToolkitDocumentationRenderer.xaml on Windows.
 /// </summary>
 public partial class MarkdownTextBlock : ToolkitMTB
 {
-    #if !HAS_UNO
     public MarkdownTextBlock()
     {
         // Note: TODO: We can't use win:IsTextSelectionEnabled in XAML, for some reason getting a XAML compiler issue...? Maybe confused by inheritance?
         IsTextSelectionEnabled = true;
+
+#if HAS_UNO
+        Config = new MarkdownConfig
+        {
+            Themes = new MarkdownThemes
+            {
+                H1FontSize = 28,
+                H1Margin = new Thickness(0, 20, 0, 4),
+                H2FontSize = 18,
+                H2Margin = new Thickness(0, 20, 0, 0),
+                H3FontSize = 16,
+                H3Margin = new Thickness(0, 16, 0, 0),
+                H4FontSize = 14,
+                H4Margin = new Thickness(0, 16, 0, 0),
+                H5FontSize = 14,
+                H5FontWeight = FontWeights.Normal,
+                H5Margin = new Thickness(0, 16, 0, 0),
+                H6FontSize = 14,
+                H6Margin = new Thickness(0, 16, 0, 0),
+                ParagraphMargin = new Thickness(0, 0, 0, 12),
+                ParagraphLineHeight = 20,
+                InlineCodeFontSize = 12,
+            },
+        };
+
+        // Expose links through the same event as the Windows control, so the documentation renderer can handle them for both
+        OnLinkClicked += (_, e) =>
+        {
+            LinkClicked?.Invoke(this, new LinkClickedEventArgs(e.Uri.ToString()));
+
+            e.Handled = true;
+        };
+#endif
     }
-    #else
-    //// Polyfill dummy for event callback
-    #pragma warning disable CS0067 // Unused on purpose for polyfill
+
+#if HAS_UNO
+    // Set from XAML, the Labs control always wraps
+    public TextWrapping TextWrapping { get; set; }
+
     public event EventHandler<LinkClickedEventArgs>? LinkClicked;
-    #pragma warning restore CS0067 // Unused on purpose for polyfill
-    #endif
+#endif
 }
 
 #if HAS_UNO
-//// Polyfill dummy for event callback
-public class LinkClickedEventArgs : EventArgs { }
+/// <summary>
+/// Matches the event args of the Windows MarkdownTextBlock <c>LinkClicked</c> event.
+/// </summary>
+public class LinkClickedEventArgs(string link) : EventArgs
+{
+    public string Link { get; } = link;
+}
 #endif

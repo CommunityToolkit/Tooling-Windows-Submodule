@@ -25,9 +25,27 @@
   
   <!--
       Nuget package dependencies for all deployable Uno project heads.
-      The Uno packages themselves are referenced by the Uno.Sdk, with the versions set in global.json.
+      The Uno packages themselves are referenced by the Uno.Sdk, with the version set in the head csproj.
   -->
   <ItemGroup>
     <PackageReference Include="Uno.Microsoft.Xaml.Behaviors.Interactivity.WinUI" Version="4.0.1" />
   </ItemGroup>
+
+  <!--
+      The Labs MarkdownTextBlock is used to render the documentation on Uno (on Windows the gallery uses the Toolkit one): the local component
+      project when the repository provides it, a Labs preview package otherwise. The version pinned below is a PullRequests feed preview built
+      against Uno 7, replace it with a published preview once available.
+  -->
+  <Choose>
+    <When Condition="'$(ToolkitMarkdownTextBlockSourceProject)' == ''">
+      <ItemGroup>
+        <PackageReference Include="CommunityToolkit.Labs.Uno.Controls.MarkdownTextBlock" Version="0.1.261206-pull-840.2765" />
+      </ItemGroup>
+    </When>
+    <When Condition="'$(IsSingleExperimentHead)' == 'true' and $(MSBuildProjectName.StartsWith('MarkdownTextBlock')) == 'false'">
+      <ItemGroup>
+        <ProjectReference Include="$(ToolkitMarkdownTextBlockSourceProject)" />
+      </ItemGroup>
+    </When>
+  </Choose>
 </Project>

@@ -11,9 +11,8 @@
       xmlns:metadata="using:CommunityToolkit.Tooling.SampleGen.Metadata"
       xmlns:muxc="using:Microsoft.UI.Xaml.Controls"
       xmlns:renderer="using:CommunityToolkit.App.Shared.Renderers"
-      xmlns:wasm="http://uno.ui/wasm"
       xmlns:win="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-      mc:Ignorable="d wasm">
+      mc:Ignorable="d">
 
     <Page.Resources>
         <converters:BoolToVisibilityConverter x:Key="BoolToVisibilityConverter" />
@@ -102,8 +101,7 @@
 
         <DataTemplate x:Key="DocumentTemplate"
                       x:DataType="x:String">
-            <renderer:MarkdownTextBlock wasm:IsTextSelectionEnabled="True"
-                                        LinkClicked="MarkdownTextBlock_LinkClicked"
+            <renderer:MarkdownTextBlock LinkClicked="MarkdownTextBlock_LinkClicked"
                                         Text="{Binding}"
                                         TextWrapping="WrapWholeWords" />
         </DataTemplate>
