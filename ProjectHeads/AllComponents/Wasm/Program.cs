@@ -4,18 +4,19 @@
 
 using CommunityToolkit.App.Shared;
 
-using Microsoft.UI.Xaml;
+using Uno.UI.Hosting;
 
 namespace CommunityToolkit.App.Wasm;
 
 public class Program
 {
-	private static CommunityToolkit.App.Shared.App? _app;
-
-	static int Main(string[] args)
+	static async Task Main(string[] args)
 	{
-		Application.Start(_ => _app = new CommunityToolkit.App.Shared.App());
+		UnoPlatformHost host = UnoPlatformHostBuilder.Create()
+			.App(() => new CommunityToolkit.App.Shared.App())
+			.UseWebAssembly()
+			.Build();
 
-		return 0;
+		await host.RunAsync();
 	}
 }

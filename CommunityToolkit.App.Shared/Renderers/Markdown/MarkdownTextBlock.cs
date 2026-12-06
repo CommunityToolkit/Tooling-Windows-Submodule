@@ -8,80 +8,11 @@
     using ToolkitMTB = CommunityToolkit.WinUI.UI.Controls.MarkdownTextBlock;
 #endif
 
-#if HAS_UNO_WASM
-using Markdig;
-using Uno.Foundation.Interop;
-using Uno.UI.Runtime.WebAssembly;
-#endif
-
 namespace CommunityToolkit.App.Shared.Renderers;
 
 /// <summary>
-/// Provide an abstraction around the Toolkit MarkdownTextBlock for WinUI 3 in the same namespace (until 8.0) as well as a polyfill for WebAssembly/WASM.
+/// Provide an abstraction around the Toolkit MarkdownTextBlock for WinUI 3 in the same namespace (until 8.0) as well as a polyfill for Uno, which displays the raw text.
 /// </summary>
-#if HAS_UNO_WASM
-[HtmlElement("div")]
-public partial class MarkdownTextBlock : TextBlock
-{
-    public MarkdownTextBlock()
-    {
-        Loaded += this.MarkdownTextBlock_Loaded;
-    }
-
-    protected override void OnTextChanged(string oldValue, string newValue)
-    {
-        if (IsLoaded)
-        {
-            UpdateText(newValue);
-        }
-    }
-
-    private void MarkdownTextBlock_Loaded(object sender, RoutedEventArgs e)
-    {
-        this.RegisterHtmlEventHandler("resize", HtmlElementResized);
-
-        UpdateText(Text);
-    }
-
-    #nullable enable
-    private void HtmlElementResized(object? sender, EventArgs e)
-    {
-        this.InvalidateMeasure();
-    }
-
-    private void UpdateText(string markdown)
-    {
-        // TODO: Check color hasn't changed since last time.
-        var color = (Foreground as SolidColorBrush)?.Color;
-        if (color != null)
-        {
-            this.SetCssStyle(("color", $"#{color!.ToString()!.Substring(3)}"), ("font-family", "Segoe UI"));
-        }
-        else
-        {
-            this.SetCssStyle("fontFamily", "Segoe UI");
-        }
-
-        this.SetCssClass("fluent-hyperlink-style");
-
-        this.SetHtmlContent(Markdown.ToHtml(markdown));
-
-        this.InvalidateMeasure();
-    }
-
-    protected override Size MeasureOverride(Size availableSize)
-    {
-        var size = this.MeasureHtmlView(availableSize, true);
-
-        return size;
-    }
-
-    //// Polyfill dummy for event callback
-    #pragma warning disable CS0067 // Unused on purpose for polyfill
-    public event EventHandler<LinkClickedEventArgs>? LinkClicked;
-    #pragma warning restore CS0067 // Unused on purpose for polyfill
-}
-#else
 public partial class MarkdownTextBlock : ToolkitMTB
 {
     #if !HAS_UNO
@@ -97,7 +28,6 @@ public partial class MarkdownTextBlock : ToolkitMTB
     #pragma warning restore CS0067 // Unused on purpose for polyfill
     #endif
 }
-#endif
 
 #if HAS_UNO
 //// Polyfill dummy for event callback

@@ -4,16 +4,19 @@
 
 using CommunityToolkit.App.Shared;
 
+using Uno.UI.Hosting;
+
 namespace ProjectTemplateExperiment.Samples.Wasm;
 
 public class Program
 {
-    private static App? _app;
-
-    static int Main(string[] args)
+    static async Task Main(string[] args)
     {
-        Application.Start(_ => _app = new App());
+        UnoPlatformHost host = UnoPlatformHostBuilder.Create()
+            .App(() => new App())
+            .UseWebAssembly()
+            .Build();
 
-        return 0;
+        await host.RunAsync();
     }
 }

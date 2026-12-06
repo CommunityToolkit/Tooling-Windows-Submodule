@@ -9,7 +9,7 @@
         <UwpTargetFrameworks Condition="'$(UwpTargetFrameworks)' == ''">net10.0-windows10.0.26100.0;</UwpTargetFrameworks>
         <WinAppSdkTargetFrameworks Condition="'$(WinAppSdkTargetFrameworks)' == ''">net10.0-windows10.0.26100.0;</WinAppSdkTargetFrameworks>
         
-        <WasmHeadTargetFramework Condition="'$(WasmHeadTargetFramework)' == ''">net10.0;</WasmHeadTargetFramework>
+        <WasmHeadTargetFramework Condition="'$(WasmHeadTargetFramework)' == ''">net10.0-browserwasm;</WasmHeadTargetFramework>
         <LinuxHeadTargetFramework Condition="'$(LinuxHeadTargetFramework)' == ''">net10.0;</LinuxHeadTargetFramework>
         <WpfHeadTargetFramework Condition="'$(WpfHeadTargetFramework)' == ''">net10.0;</WpfHeadTargetFramework>
         

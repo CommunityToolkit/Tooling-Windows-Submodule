@@ -29,10 +29,9 @@
   
   <!--
       Nuget package dependencies for all deployable Uno project heads.
-      Due to the quirks of non-sdk style projects, we cannot create a unified Dependencies.props for deployable head.
+      The Uno packages themselves are referenced by the Uno.Sdk, with the versions set in global.json.
   -->
   <ItemGroup>
-    <PackageReference Include="Uno.Microsoft.Xaml.Behaviors.Interactivity.WinUI" Version="3.0.3" />
-    <PackageReference Include="Uno.WinUI.Lottie" Version="5.5.87" />
+    <PackageReference Include="Uno.Microsoft.Xaml.Behaviors.Interactivity.WinUI" Version="4.0.1" />
   </ItemGroup>
 </Project>

@@ -106,6 +106,12 @@ jobs:
         working-directory: ./tooling
         run: dotnet --info
 
+      # The Uno WebAssembly head needs the wasm-tools workload. Run from ./tooling so that global.json scopes the install to the pinned SDK
+      # feature band, otherwise the workload would be installed for the runner's newer preinstalled SDK.
+      - name: Install .NET workloads
+        working-directory: ./tooling
+        run: dotnet workload install wasm-tools
+
       - name: Copy props and SDK configuration to root
         shell: pwsh
         working-directory: ./
@@ -121,9 +127,13 @@ jobs:
         run: ${{ github.workspace }}/${{ env.HEADS_DIRECTORY }}/GenerateSingleSampleHeads.ps1 -componentPath ${{ github.workspace }}/${{ env.PROJECT_DIRECTORY }} -Launch $false${{ env.ENABLE_DIAGNOSTICS == 'true' && ' -UseDiagnostics' || '' }}
 
       # Build and use template for creating new experiments
+      # Built from a drive letter mapped to the workspace: the Uno WebAssembly head deploys files under wwwroot/package_<hash>/
+      # that go past MAX_PATH from the runner's long workspace path.
       - name: Build ProjectTemplate
-        working-directory: ./${{ env.PROJECT_DIRECTORY }}
-        run: msbuild.exe ProjectTemplate.slnx /restore /nowarn:MSB4011 -p:Configuration=Debug
+        run: |
+          subst W: "${{ github.workspace }}"
+          Set-Location "W:\${{ env.PROJECT_DIRECTORY }}"
+          msbuild.exe ProjectTemplate.slnx /restore /nowarn:MSB4011 -p:Configuration=Debug
 
   # Test job to build a single experiment to ensure our changes work for both our main types of solutions at the moment
   new-experiment:
@@ -174,6 +184,12 @@ jobs:
         working-directory: ./tooling
         run: dotnet --info
 
+      # The Uno WebAssembly head needs the wasm-tools workload (see the project-template job)
+      - name: Install .NET workloads
+        if: ${{ matrix.multitarget == 'wasm' }}
+        working-directory: ./tooling
+        run: dotnet workload install wasm-tools
+
       - name: Copy props and config files to root and setup structure
         shell: pwsh
         working-directory: ./
@@ -198,9 +214,18 @@ jobs:
         working-directory: ./${{ env.TEST_PROJECT_DIRECTORY }}
         run: ${{ github.workspace }}/${{ env.HEADS_DIRECTORY }}/GenerateSingleSampleHeads.ps1 -MultiTargets ${{ matrix.multitarget }} -winui ${{ matrix.winui }} -componentPath "${{ github.workspace }}/${{ env.TEST_PROJECT_DIRECTORY }}" -Launch $false${{ env.ENABLE_DIAGNOSTICS == 'true' && ' -UseDiagnostics' || '' }}
 
+      # The wasm leg builds from a drive letter mapped to the workspace: the Uno WebAssembly head deploys files under wwwroot/package_<hash>/
+      # that go past MAX_PATH from the runner's long workspace path. Not done for the Windows heads, whose test packages are registered by
+      # a service that can't see a subst drive.
       - name: MSBuild
-        working-directory: ./${{ env.TEST_PROJECT_DIRECTORY }}
-        run: msbuild.exe ${{ env.TEST_PROJECT_NAME }}.slnx /restore /nowarn:MSB4011 -p:Configuration=Release /m ${{ env.ENABLE_DIAGNOSTICS == 'true' && '/bl' || '' }} /v:${{ env.MSBUILD_VERBOSITY }}
+        run: |
+          if ('${{ matrix.multitarget }}' -eq 'wasm') {
+            subst W: "${{ github.workspace }}"
+            Set-Location "W:\${{ env.TEST_PROJECT_DIRECTORY }}"
+          } else {
+            Set-Location "${{ github.workspace }}\${{ env.TEST_PROJECT_DIRECTORY }}"
+          }
+          msbuild.exe ${{ env.TEST_PROJECT_NAME }}.slnx /restore /nowarn:MSB4011 -p:Configuration=Release /m ${{ env.ENABLE_DIAGNOSTICS == 'true' && '/bl' || '' }} /v:${{ env.MSBUILD_VERBOSITY }}
 
       # Run tests (only the uwp and wasdk legs have tests)
       - name: Setup VSTest Path

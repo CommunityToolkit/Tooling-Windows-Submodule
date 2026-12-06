@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk.WebAssembly" TreatAsLocalProperty="TargetFramework">
+<Project Sdk="Uno.Sdk/7.0.22">
 
   <PropertyGroup>
     <IsDeployableHead>true</IsDeployableHead>
