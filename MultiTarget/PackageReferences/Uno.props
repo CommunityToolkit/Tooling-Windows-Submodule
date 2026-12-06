@@ -1,6 +1,6 @@
 <Project>
     <PropertyGroup>
-        <!-- Kept in sync with the Uno.Sdk version in global.json, which is what picks the Uno package versions for the Uno.Sdk project heads -->
+        <!-- Kept in sync with the Uno.Sdk version in the head csprojs, which is what picks the Uno package versions for the Uno.Sdk project heads -->
         <CommonUnoPackageVersion>7.0.65</CommonUnoPackageVersion>
     </PropertyGroup>
 
