@@ -1,12 +1,17 @@
 <Project InitialProjects="CheckComponentName">
+  <!-- See ToolkitComponent.SourceProject.props: Directory.Build.props was already imported by the component csproj, so the SDK must not import it again. -->
+  <PropertyGroup>
+    <ImportDirectoryBuildProps>false</ImportDirectoryBuildProps>
+  </PropertyGroup>
+
+  <Import Project="Sdk.props" Sdk="Microsoft.NET.Sdk" />
+
   <Target Name="CheckComponentName">
     <Error Condition="$(ToolkitComponentName) == ''" Message="ToolkitComponentName is not defined. Please check your csproj." />
   </Target>
 
   <!-- Set up the MultiTarget system -->
   <Import Project="$(ToolingDirectory)\MultiTarget\Library.props" />
-
-  <Sdk Name="Microsoft.NET.Sdk" />
 
   <!-- Import this component's source project -->
   <ItemGroup>
@@ -42,4 +47,6 @@
     <AdditionalFiles Include="**\*.md" Exclude="bin\**\*.md;obj\**\*.md" />
     <AdditionalFiles Include="$(MSBuildProjectDirectory)\..\src\*.csproj" />
   </ItemGroup>
+
+  <Import Project="Sdk.targets" Sdk="Microsoft.NET.Sdk" />
 </Project>

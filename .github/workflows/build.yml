@@ -125,7 +125,7 @@ jobs:
       # Build and use template for creating new experiments
       - name: Build ProjectTemplate
         working-directory: ./${{ env.PROJECT_DIRECTORY }}
-        run: msbuild.exe ProjectTemplate.slnx /restore /nowarn:MSB4011 -p:Configuration=Debug
+        run: msbuild.exe ProjectTemplate.slnx /restore -p:Configuration=Debug
 
   # Test job to build a single experiment to ensure our changes work for both our main types of solutions at the moment
   new-experiment:
@@ -219,7 +219,7 @@ jobs:
           } else {
             Set-Location "${{ github.workspace }}\${{ env.TEST_PROJECT_DIRECTORY }}"
           }
-          msbuild.exe ${{ env.TEST_PROJECT_NAME }}.slnx /restore /nowarn:MSB4011 -p:Configuration=Release /m ${{ env.ENABLE_DIAGNOSTICS == 'true' && '/bl' || '' }} /v:${{ env.MSBUILD_VERBOSITY }}
+          msbuild.exe ${{ env.TEST_PROJECT_NAME }}.slnx /restore -p:Configuration=Release /m ${{ env.ENABLE_DIAGNOSTICS == 'true' && '/bl' || '' }} /v:${{ env.MSBUILD_VERBOSITY }}
 
       # Run tests (only the uwp and wasdk legs have tests)
       - name: Setup VSTest Path

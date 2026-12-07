@@ -1,4 +1,15 @@
 <Project InitialProjects="CheckComponentName">
+  <!--
+    The component csproj already imported Directory.Build.props explicitly (it needs ToolingDirectory to import this file), so the SDK
+    must not import it again (MSBuild warns about it, MSB4011). This has to be set before the SDK props are imported, which is why they
+    are imported explicitly here, and not with an <Sdk> element (that would import them at the top of this file, before this property).
+  -->
+  <PropertyGroup>
+    <ImportDirectoryBuildProps>false</ImportDirectoryBuildProps>
+  </PropertyGroup>
+
+  <Import Project="Sdk.props" Sdk="Microsoft.NET.Sdk" />
+
   <Target Name="CheckComponentName">
     <Error Condition="$(ToolkitComponentName) == ''" Message="ToolkitComponentName is not defined. Please check your csproj." />
   </Target>
@@ -15,8 +26,6 @@
   <PropertyGroup>
     <PackageId Condition="'$(PackageId)' == ''">$(PackageIdPrefix).$(PackageIdVariant).$(ToolkitComponentName)</PackageId>
   </PropertyGroup>
-
-  <Sdk Name="Microsoft.NET.Sdk" />
 
   <PropertyGroup>
     <IsAotCompatible Condition="$([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'net8.0'))">true</IsAotCompatible>
@@ -52,4 +61,6 @@
     <InternalsVisibleTo Include="CommunityToolkit.Tests.Uwp" />
     <InternalsVisibleTo Include="CommunityToolkit.Tests.WinAppSdk" />
   </ItemGroup>
+
+  <Import Project="Sdk.targets" Sdk="Microsoft.NET.Sdk" />
 </Project>
