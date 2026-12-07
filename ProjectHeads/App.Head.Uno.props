@@ -1,10 +1,6 @@
 <Project>
   <PropertyGroup>
-    <!--
-      The preview toolkit packages pinned in App.Head.props predate the split into one set of packages per UI framework (CommunityToolkit.Uno.*), so they
-      still ship their Uno assets in the WinUI packages. Once a version that includes the Uno packages is published, bump that version and set this to Uno.
-    -->
-    <DependencyVariant>WinUI</DependencyVariant>
+    <DependencyVariant>Uno</DependencyVariant>
   </PropertyGroup>
 
   <Import Project="$(MSBuildThisFileDirectory)\App.Head.props" />
@@ -29,10 +25,9 @@
   
   <!--
       Nuget package dependencies for all deployable Uno project heads.
-      Due to the quirks of non-sdk style projects, we cannot create a unified Dependencies.props for deployable head.
+      The Uno packages themselves are referenced by the Uno.Sdk, with the version set in the head csproj.
   -->
   <ItemGroup>
-    <PackageReference Include="Uno.Microsoft.Xaml.Behaviors.Interactivity.WinUI" Version="3.0.3" />
-    <PackageReference Include="Uno.WinUI.Lottie" Version="5.5.87" />
+    <PackageReference Include="Uno.Microsoft.Xaml.Behaviors.Interactivity.WinUI" Version="4.0.1" />
   </ItemGroup>
 </Project>

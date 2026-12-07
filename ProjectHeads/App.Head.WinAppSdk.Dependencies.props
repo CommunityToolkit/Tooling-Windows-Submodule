@@ -1,7 +1,8 @@
 <!-- Nuget package dependencies for all deployable WASDK project heads -->
 <Project>
   <ItemGroup>
-    <PackageReference Include="CommunityToolkit.WinUI.UI.Controls.Markdown" Version="7.1.2" />
+    <!-- Powers the gallery source code viewer. Newer versions pull in a Microsoft.WindowsAppSDK that breaks the MSIX build tools -->
+    <PackageReference Include="ColorCode.WinUI" Version="2.0.13" />
     <PackageReference Include="Microsoft.Xaml.Behaviors.WinUI.Managed" Version="3.0.1" />
   </ItemGroup>
 </Project>

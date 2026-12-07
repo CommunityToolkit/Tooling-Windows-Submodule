@@ -9,10 +9,6 @@ using Windows.System;
 using WinRT;
 using static System.Net.WebRequestMethods;
 
-#if !HAS_UNO
-using CommunityToolkit.WinUI.UI.Controls;
-#endif
-
 #nullable enable
 
 namespace CommunityToolkit.App.Shared.Renderers;
@@ -187,13 +183,6 @@ public sealed partial class ToolkitDocumentationRenderer : Page
         }
     }
 
-#if HAS_UNO
-    private void MarkdownTextBlock_LinkClicked(object sender, LinkClickedEventArgs e)
-    {
-        // No-op - WASM handles via browser 'a' tag, Windows has handler below.
-        // TODO: For other platforms
-    }
-#elif !HAS_UNO
     private async void MarkdownTextBlock_LinkClicked(object sender, LinkClickedEventArgs e)
     {
         if (!Uri.IsWellFormedUriString(e.Link, UriKind.Absolute))
@@ -211,7 +200,6 @@ public sealed partial class ToolkitDocumentationRenderer : Page
             await Launcher.LaunchUriAsync(new Uri(e.Link));
         }
     }
-#endif
 
     public static Uri? ToGitHubUri(string path, int id) => IsProjectPathValid() ? new Uri($"{ProjectUrl}/{path}/{id}") : null;
 

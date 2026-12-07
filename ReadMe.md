@@ -11,6 +11,7 @@ This repository contains the tooling infrastructure for other Community Toolkit 
 - .NET 10 SDK (version specified in `global.json`)
 - Windows App SDK
 - Windows SDK 26100
+- The `wasm-tools` .NET workload, to build the Uno WebAssembly sample head (`dotnet workload install wasm-tools`, or run `uno-check`)
 
 ## Generating solutions
 
