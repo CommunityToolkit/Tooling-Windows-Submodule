@@ -4,14 +4,13 @@
 
 using CommunityToolkit.WinUI.Controls;
 using Microsoft.UI.Text;
-using ToolkitMTB = CommunityToolkit.WinUI.Controls.MarkdownTextBlock;
 
 namespace CommunityToolkit.App.Shared.Renderers;
 
 /// <summary>
 /// Wraps the Labs MarkdownTextBlock to render the documentation with the default Windows typography / design guidelines.
 /// </summary>
-public partial class MarkdownTextBlock : ToolkitMTB
+public partial class MarkdownTextBlock : CommunityToolkit.WinUI.Controls.MarkdownTextBlock
 {
     public MarkdownTextBlock()
     {
