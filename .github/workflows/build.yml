@@ -116,7 +116,8 @@ jobs:
       - name: Add msbuild to PATH
         uses: microsoft/setup-msbuild@v3
 
-      # Only the Windows App SDK head: the Uno WebAssembly head (which needs the wasm-tools workload) is already built from the same template by the new-experiment job
+      # Only the Windows App SDK head: the Uno WebAssembly head (which needs the wasm-tools workload) is already
+      # built from the same template by the new-experiment job
       - name: Add project heads to ProjectTemplate
         working-directory: ./${{ env.PROJECT_DIRECTORY }}
         run: ${{ github.workspace }}/${{ env.HEADS_DIRECTORY }}/GenerateSingleSampleHeads.ps1 -MultiTargets wasdk -winui 3 -componentPath ${{ github.workspace }}/${{ env.PROJECT_DIRECTORY }} -Launch $false${{ env.ENABLE_DIAGNOSTICS == 'true' && ' -UseDiagnostics' || '' }}
@@ -175,8 +176,9 @@ jobs:
         working-directory: ./tooling
         run: dotnet --info
 
-      # The Uno WebAssembly head needs the wasm-tools workload. Run from ./tooling so that global.json scopes the install to the pinned SDK
-      # feature band, otherwise the workload would be installed for the runner's newer preinstalled SDK.
+      # The Uno WebAssembly head needs the wasm-tools workload. Run from ./tooling so that global.json scopes the
+      # install to the pinned SDK feature band, otherwise the workload would be installed for the runner's newer
+      # preinstalled SDK.
       - name: Install .NET workloads
         if: ${{ matrix.multitarget == 'wasm' }}
         working-directory: ./tooling
@@ -206,9 +208,9 @@ jobs:
         working-directory: ./${{ env.TEST_PROJECT_DIRECTORY }}
         run: ${{ github.workspace }}/${{ env.HEADS_DIRECTORY }}/GenerateSingleSampleHeads.ps1 -MultiTargets ${{ matrix.multitarget }} -winui ${{ matrix.winui }} -componentPath "${{ github.workspace }}/${{ env.TEST_PROJECT_DIRECTORY }}" -Launch $false${{ env.ENABLE_DIAGNOSTICS == 'true' && ' -UseDiagnostics' || '' }}
 
-      # The wasm leg builds from a drive letter mapped to the workspace: the Uno WebAssembly head deploys files under wwwroot/package_<hash>/
-      # that go past MAX_PATH from the runner's long workspace path. Not done for the Windows heads, whose test packages are registered by
-      # a service that can't see a subst drive.
+      # The wasm leg builds from a drive letter mapped to the workspace: the Uno WebAssembly head deploys files
+      # under wwwroot/package_<hash>/ that go past MAX_PATH from the runner's long workspace path. Not done for
+      # the Windows heads, whose test packages are registered by a service that can't see a subst drive.
       - name: MSBuild
         run: |
           if ('${{ matrix.multitarget }}' -eq 'wasm') {
