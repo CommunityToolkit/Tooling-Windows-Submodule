@@ -50,7 +50,7 @@ if ($project.Count -ne 1) {
 }
 
 # The guard runs before GenerateNuspec and its dependencies (which include Build), so this fails without needing to restore or build the project
-$msbuildArgs = @($project[0].FullName, '-nologo', '-nowarn:MSB4011', '-t:GenerateNuspec', '-p:EnabledMultiTargets=wasm%3Bwasdk%3B')
+$msbuildArgs = @($project[0].FullName, '-nologo', '-t:GenerateNuspec', '-p:EnabledMultiTargets=wasm%3Bwasdk%3B')
 
 # MSBuild reports its errors on the standard output, so it is the only stream to capture
 if ($PSVersionTable.Platform -eq 'Unix') {

@@ -35,7 +35,7 @@ Per leg, generate heads + solution, build, then test before moving to the next l
 & C:\wt\tooling\ProjectHeads\GenerateSingleSampleHeads.ps1 -MultiTargets wasm  -winui 3 -componentPath C:\wt\components\CiTestExp -Launch $false
 
 cd C:\wt\components\CiTestExp
-msbuild.exe CiTestExp.slnx /restore /nowarn:MSB4011 -p:Configuration=Release /m
+msbuild.exe CiTestExp.slnx /restore -p:Configuration=Release /m
 ```
 The script reports failures with `Write-Error`/`Exit` (exit code 0): confirm the output says `Generated solution` and that the `.slnx` lists the leg's heads before building.
 
@@ -47,7 +47,7 @@ If the WinAppSdk test host will not launch, check that the .NET runtime matching
 
 ## 4. Other CI checks
 - Library-only wasm build (`wasm-linux` job; CI runs it on Linux, where `Build-Toolkit-Components.ps1` uses `dotnet build`), from `C:\wt`: `./tooling/GenerateAllSolution.ps1 -MultiTargets wasm -Launch $false`, then `./tooling/Build-Toolkit-Components.ps1 -Release -MultiTargets wasm`.
-- The template itself (`project-template` job): run `GenerateSingleSampleHeads.ps1 -componentPath C:\wt\tooling\ProjectTemplate -Launch $false`, then `msbuild.exe ProjectTemplate.slnx /restore /nowarn:MSB4011 -p:Configuration=Debug` inside `ProjectTemplate\`.
+- The template itself (`project-template` job): run `GenerateSingleSampleHeads.ps1 -componentPath C:\wt\tooling\ProjectTemplate -Launch $false`, then `msbuild.exe ProjectTemplate.slnx /restore -p:Configuration=Debug` inside `ProjectTemplate\`.
 - Packing (`package` job): from `C:\wt`, `mkdir packages/uwp, packages/winui, packages/uno`, then once per UI framework in the same tree (`uwp`, `winui`, `uno`) `./tooling/Build-Toolkit-Components.ps1 -UIFramework <ui> -Components CiTestExp -NupkgOutput ./packages/<ui> -Release` (CI packs `-MultiTargets wasm,wpf,linuxgtk` for `uno`, as the mobile targets need their workloads), each followed by `./tooling/Test-Toolkit-Package.ps1 -Path ./packages/<ui> -PackageId CommunityToolkit.<Uwp|WinUI|Uno>.CiTestExp -LibFolders <net10.0-windows10.0.26100 for uwp/winui, net10.0 for uno> -Dependencies <Microsoft.UI.Xaml|Microsoft.WindowsAppSDK.WinUI|Uno.WinUI>` (uwp and winui share the same lib folder, so the dependency is what tells them apart). Also run `./tooling/Test-Toolkit-Pack-Refusal.ps1 -Component CiTestExp`, which checks that packing WinUI and Uno together is refused by both the script and `EnsureSingleUIFrameworkPackage`. `Test-Toolkit-Package.ps1` also works on any local `.nupkg`.
 - Script-only or props-only changes: also run the `Resolve-MultiTargets.ps1` inputs you touched (e.g. `-MultiTargets wasm -WinUIMajorVersion 2` must throw).
 
