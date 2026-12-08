@@ -32,6 +32,6 @@
     <WebView2NeverCopyLoaderDllToOutputDirectory>true</WebView2NeverCopyLoaderDllToOutputDirectory>
   </PropertyGroup>
 
-  <!-- Polyfill for the CsWinRT '[DynamicWindowsRuntimeCast]' attribute, for targets where CsWinRT doesn't provide it (Uno, and e.g. netstandard next to UWP / WinUI 3) -->
+  <!-- Polyfills for the CsWinRT '[DynamicWindowsRuntimeCast]' and '[GeneratedBindableCustomProperty]' attributes, for targets where CsWinRT doesn't provide them (Uno, and e.g. netstandard next to UWP / WinUI 3) -->
   <Import Project="$(MSBuildThisFileDirectory)WinUI.CsWinRT2Polyfills.targets" />
 </Project>
