@@ -27,10 +27,10 @@ public sealed partial class NavigateToUriAction : DependencyObject, IAction
         nameof(NavigateUri),
         typeof(Uri),
         typeof(NavigateToUriAction),
-        new PropertyMetadata(null));
+        null);
 
     /// <inheritdoc/>
-    public object Execute(object sender, object parameter)
+    public object? Execute(object? sender, object? parameter)
     {
         if (NavigateUri != null)
         {
