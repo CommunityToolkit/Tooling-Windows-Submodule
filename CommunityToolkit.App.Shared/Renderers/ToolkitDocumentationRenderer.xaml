@@ -129,9 +129,9 @@
                                    Text="API doc" />
                     </StackPanel>
                     <interactivity:Interaction.Behaviors>
-                        <interactivity:EventTriggerBehavior EventName="Click">
+                        <interactivity:ClickTriggerBehavior>
                             <behaviors:NavigateToUriAction NavigateUri="{x:Bind renderer:ToolkitDocumentationRenderer.ToGitHubUri('discussions', Metadata.DiscussionId), Mode=OneWay}" />
-                        </interactivity:EventTriggerBehavior>
+                        </interactivity:ClickTriggerBehavior>
                     </interactivity:Interaction.Behaviors>
                 </Button>-->
                 <Button win:AutomationProperties.Name="Source code">
@@ -143,9 +143,9 @@
                         <TextBlock Text="Source code" />
                     </StackPanel>
                     <interactivity:Interaction.Behaviors>
-                        <interactivity:EventTriggerBehavior EventName="Click">
+                        <interactivity:ClickTriggerBehavior>
                             <behaviors:NavigateToUriAction NavigateUri="{x:Bind renderer:ToolkitDocumentationRenderer.ToComponentUri(Metadata.ComponentName, Metadata.IsExperimental), Mode=OneWay}" />
-                        </interactivity:EventTriggerBehavior>
+                        </interactivity:ClickTriggerBehavior>
                     </interactivity:Interaction.Behaviors>
                 </Button>
                 <muxc:DropDownButton win:AutomationProperties.Name="Package info">

@@ -103,9 +103,9 @@
                             </StackPanel>
                         </Button.Content>
                         <interactivity:Interaction.Behaviors>
-                            <interactivity:EventTriggerBehavior EventName="Click">
+                            <interactivity:ClickTriggerBehavior>
                                 <behaviors:NavigateToUriAction NavigateUri="https://aka.ms/toolkit/docs" />
-                            </interactivity:EventTriggerBehavior>
+                            </interactivity:ClickTriggerBehavior>
                         </interactivity:Interaction.Behaviors>
                     </Button>
                     <Button win:AutomationProperties.Name="Learn more on GitHub">
@@ -121,9 +121,9 @@
                             </StackPanel>
                         </Button.Content>
                         <interactivity:Interaction.Behaviors>
-                            <interactivity:EventTriggerBehavior EventName="Click">
+                            <interactivity:ClickTriggerBehavior>
                                 <behaviors:NavigateToUriAction NavigateUri="https://aka.ms/toolkit/windows" />
-                            </interactivity:EventTriggerBehavior>
+                            </interactivity:ClickTriggerBehavior>
                         </interactivity:Interaction.Behaviors>
                     </Button>
 
@@ -140,9 +140,9 @@
                             </StackPanel>
                         </Button.Content>
                         <interactivity:Interaction.Behaviors>
-                            <interactivity:EventTriggerBehavior EventName="Click">
+                            <interactivity:ClickTriggerBehavior>
                                 <behaviors:NavigateToUriAction NavigateUri="https://aka.ms/wct/discord" />
-                            </interactivity:EventTriggerBehavior>
+                            </interactivity:ClickTriggerBehavior>
                         </interactivity:Interaction.Behaviors>
                     </Button>
                 </StackPanel>

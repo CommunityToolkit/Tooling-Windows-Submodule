@@ -32,6 +32,7 @@ applyTo: "MultiTarget/**,ProjectHeads/**,ProjectTemplate/**/*.props,ProjectTempl
 
 ## Shared projects
 - `CommunityToolkit.App.Shared` and `CommunityToolkit.Tests.Shared` are shared projects (`.projitems`) compiled into the sample app heads and the test heads respectively, so code must build for every platform those heads cover (UWP/WinUI 2, WinAppSdk, Uno). Their files are listed explicitly in the `.projitems`: add/remove entries by hand.
+- The WinAppSdk app heads publish with Native AOT, so XAML Behaviors in `CommunityToolkit.App.Shared` (and in samples in consumer repos) must be trimming safe: use the typed triggers (e.g. `ClickTriggerBehavior`, `LoadedTriggerBehavior`) and `ChangeDependencyPropertyAction`, not the reflection-based `EventTriggerBehavior`, `DataTriggerBehavior`, `ChangePropertyAction` or `CallMethodAction`.
 
 ## Keep in sync (duplicated on purpose or by accident)
 - The MultiTarget list is repeated in `ValidateSet(...)` attributes and hard-coded arrays across the root and `MultiTarget/` scripts, `Test-Component-Support.ps1`'s per-WinUI lists, and the `.props`/`.template` files. Grep `'wasm', 'uwp'` and `ValidateSet` when adding or renaming a MultiTarget.
