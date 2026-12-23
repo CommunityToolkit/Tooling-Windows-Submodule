@@ -207,7 +207,7 @@
                 </ComboBox.Header>
                 <ComboBox.ItemTemplate>
                     <DataTemplate x:DataType="metadata:ToolkitSampleMetadata">
-                        <TextBlock Text="{Binding DisplayName, Mode=OneWay}" />
+                        <TextBlock Text="{x:Bind DisplayName}" />
                     </DataTemplate>
                 </ComboBox.ItemTemplate>
             </ComboBox>
