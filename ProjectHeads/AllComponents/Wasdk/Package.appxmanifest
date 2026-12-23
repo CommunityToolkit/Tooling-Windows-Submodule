@@ -7,9 +7,9 @@
   IgnorableNamespaces="uap rescap">
 
   <Identity
-  Name="CommunityToolkit.Samples.WinAppSdk"
-  Publisher="CN=CommunityToolkit"
-    Version="8.0.0.0" />
+    Name="CommunityToolkit.Samples.WinAppSdk"
+    Publisher="CN=CommunityToolkit"
+    Version="9.0.0.0" />
 
   <Properties>
     <DisplayName>Windows Community Toolkit Gallery</DisplayName>
@@ -23,7 +23,7 @@
   </Dependencies>
 
   <Resources>
-    <Resource Language="x-generate"/>
+    <Resource Language="x-generate" />
   </Resources>
 
   <Applications>
@@ -38,10 +38,10 @@
         BackgroundColor="transparent">
         <uap:DefaultTile Wide310x150Logo="Assets\WideTile.png" Square71x71Logo="Assets\SmallTile.png" Square310x310Logo="Assets\LargeTile.png">
           <uap:ShowNameOnTiles>
-            <uap:ShowOn Tile="square150x150Logo"/>
-            <uap:ShowOn Tile="square310x310Logo"/>
+            <uap:ShowOn Tile="square150x150Logo" />
+            <uap:ShowOn Tile="square310x310Logo" />
           </uap:ShowNameOnTiles>
-        </uap:DefaultTile >
+        </uap:DefaultTile>
         <uap:SplashScreen Image="Assets\SplashScreen.png" />
       </uap:VisualElements>
     </Application>
@@ -50,6 +50,6 @@
   <Capabilities>
     <rescap:Capability Name="runFullTrust" />
     <Capability Name="internetClient" />
-    <DeviceCapability Name="webcam"/>
+    <DeviceCapability Name="webcam" />
   </Capabilities>
 </Package>
