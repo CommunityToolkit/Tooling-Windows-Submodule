@@ -32,6 +32,6 @@
       The Uno packages themselves are referenced by the Uno.Sdk, with the version set in the head csproj.
   -->
   <ItemGroup>
-    <PackageReference Include="Uno.Microsoft.Xaml.Behaviors.WinUI.Managed" Version="3.1.0-preview1-uno.4" />
+    <PackageReference Include="Uno.Microsoft.Xaml.Behaviors.WinUI.Managed" Version="3.1.0-preview2-uno.2" />
   </ItemGroup>
 </Project>

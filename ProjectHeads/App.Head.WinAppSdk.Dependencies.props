@@ -3,6 +3,6 @@
   <ItemGroup>
     <!-- Powers the gallery source code viewer. Newer versions pull in a Microsoft.WindowsAppSDK that breaks the MSIX build tools -->
     <PackageReference Include="ColorCode.WinUI" Version="2.0.13" />
-    <PackageReference Include="Microsoft.Xaml.Behaviors.WinUI.Managed" Version="3.1.0-preview1" />
+    <PackageReference Include="Microsoft.Xaml.Behaviors.WinUI.Managed" Version="3.1.0-preview2" />
   </ItemGroup>
 </Project>
