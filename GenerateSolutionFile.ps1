@@ -158,15 +158,18 @@ foreach ($project in $Projects) {
 # can be conditioned on the target framework). This evaluates each project with MSBuild, which takes a few seconds,
 # so the projects are evaluated in parallel. The results are returned in the same order as the entries.
 function Get-ReferencedProjects([object[]]$Entries) {
+    # Runs once per project, in its own runspace, so it can't use anything declared outside of it
     $evaluate = {
         param([string]$ProjectPath, [string]$WorkingDirectory)
 
         # The .NET SDK to use depends on the working directory, which new runspaces don't inherit
         Set-Location -LiteralPath $WorkingDirectory
 
+        # Evaluates the project (without building it) and parses the JSON printed for -getProperty and -getItem
         function Invoke-Evaluation([string[]]$Arguments) {
             $output = @(& dotnet msbuild $ProjectPath -nologo -v:q @Arguments 2>$null)
 
+            # Warnings can be printed before the JSON, so skip to where it starts. No JSON means the evaluation failed.
             $start = [array]::IndexOf($output, '{')
             if ($start -lt 0) {
                 return $null
@@ -175,12 +178,14 @@ function Get-ReferencedProjects([object[]]$Entries) {
             return ($output[$start..($output.Count - 1)] -join "`n") | ConvertFrom-Json
         }
 
+        # Without a target framework, to get the list of them (empty for single targeting projects, where this is enough)
         $outer = Invoke-Evaluation @('-getProperty:TargetFrameworks', '-getItem:ProjectReference')
         if ($null -eq $outer) {
             Write-Warning "Could not evaluate '$ProjectPath', its project references won't be added to the solution."
             return
         }
 
+        # Then once per target framework, to also get the references conditioned on it
         $references = @($outer.Items.ProjectReference)
         foreach ($framework in @($outer.Properties.TargetFrameworks -split ';' | Where-Object { $_ -ne '' })) {
             $inner = Invoke-Evaluation @("-p:TargetFramework=$framework", '-getItem:ProjectReference')
@@ -189,13 +194,16 @@ function Get-ReferencedProjects([object[]]$Entries) {
             }
         }
 
+        # Shared projects are imported rather than built, so they're not added as referenced projects
         $references | Where-Object { $_.FullPath -and $_.FullPath -notlike '*.shproj' } | ForEach-Object { $_.FullPath }
     }
 
+    # A runspace pool is used to run in parallel, as Windows PowerShell has no 'ForEach-Object -Parallel'
     $pool = [runspacefactory]::CreateRunspacePool(1, [Environment]::ProcessorCount)
     $pool.Open()
 
     try {
+        # Start all evaluations first, the pool queues the ones exceeding its size
         $evaluations = @(foreach ($entry in $Entries) {
             $shell = [powershell]::Create().AddScript($evaluate).AddArgument($entry.Path).AddArgument($PWD.ProviderPath)
             $shell.RunspacePool = $pool
@@ -204,8 +212,10 @@ function Get-ReferencedProjects([object[]]$Entries) {
         })
 
         foreach ($evaluation in $evaluations) {
+            # Waits for this evaluation to complete
             $references = @($evaluation.Shell.EndInvoke($evaluation.Invocation))
 
+            # Warnings from other runspaces aren't shown, unless written again here
             foreach ($warning in $evaluation.Shell.Streams.Warning) {
                 Write-Warning $warning.Message
             }
@@ -225,6 +235,7 @@ function Get-ReferencedProjects([object[]]$Entries) {
 if ($IncludeReferencedProjects) {
     $pending = @($entries)
 
+    # Each iteration evaluates the projects added by the previous one, until no new references are found
     while ($pending.Count -gt 0) {
         $added = @()
 
@@ -232,6 +243,7 @@ if ($IncludeReferencedProjects) {
             foreach ($reference in $result.References) {
                 $referencePath = Resolve-FullPath $reference
 
+                # '$seen.Add' returns false for projects already in the solution
                 if ((Test-Path -LiteralPath $referencePath -PathType Leaf) -and $seen.Add($referencePath)) {
                     $added += [pscustomobject]@{
                         Path = $referencePath
