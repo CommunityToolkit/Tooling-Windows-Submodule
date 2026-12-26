@@ -12,19 +12,6 @@
         <PackageReference Include="Uno.WinUI" Version="$(CommonUnoPackageVersion)" />
     </ItemGroup>
 
-    <ItemGroup Condition="'$(IsGtkHead)' == 'true'">
-        <PackageReference Include="Uno.WinUI.Skia.Gtk" Version="$(CommonUnoPackageVersion)" />
-    </ItemGroup>
-
-    <ItemGroup Condition="'$(IsWpfHead)' == 'true'">
-        <PackageReference Include="Uno.WinUI.Skia.Wpf" Version="$(CommonUnoPackageVersion)" />
-    </ItemGroup>
-
-    <PropertyGroup Condition="'$(IsWpfHead)' == 'true'">
-        <!-- Ignorable issue from SkiaSharp package, see: https://github.com/CommunityToolkit/Labs-Windows/pull/119#issuecomment-1125373091 -->
-        <NoWarn>$(NoWarn);NU1701;</NoWarn>
-    </PropertyGroup>
-
     <PropertyGroup>
         <!--
             Uno uses IDisposable internally, but exposes it publicly.
