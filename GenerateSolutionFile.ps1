@@ -31,7 +31,8 @@
 
 .PARAMETER IncludeReferencedProjects
     Also adds the projects referenced (directly or indirectly) by the included projects.
-    This needs to evaluate every project with MSBuild for all of its target frameworks, which is slow (a few seconds per project).
+    This needs to evaluate every project with MSBuild for all of its target frameworks, which takes a few seconds per project
+    (projects are evaluated in parallel).
 
 .PARAMETER Launch
     Opens the generated solution (using the default application for .slnx files) when running on Windows.
@@ -153,67 +154,112 @@ foreach ($project in $Projects) {
     })
 }
 
-# Gets the full paths of the projects referenced by a project, for all of its target frameworks (a ProjectReference
-# can be conditioned on the target framework). This evaluates the project with MSBuild, which takes a few seconds.
-function Get-ReferencedProjects([string]$ProjectPath) {
-    function Invoke-Evaluation([string[]]$Arguments) {
-        # Windows PowerShell turns any native command stderr output (including MSBuild warnings) into terminating errors otherwise
-        $previousPreference = $ErrorActionPreference
-        $ErrorActionPreference = 'Continue'
-        try {
+# Gets the projects referenced by each of the given entries, for all of their target frameworks (a ProjectReference
+# can be conditioned on the target framework). This evaluates each project with MSBuild, which takes a few seconds,
+# so the projects are evaluated in parallel. The results are returned in the same order as the entries.
+function Get-ReferencedProjects([object[]]$Entries) {
+    # Runs once per project, in its own runspace, so it can't use anything declared outside of it
+    $evaluate = {
+        param([string]$ProjectPath, [string]$WorkingDirectory)
+
+        # The .NET SDK to use depends on the working directory, which new runspaces don't inherit
+        Set-Location -LiteralPath $WorkingDirectory
+
+        # Evaluates the project (without building it) and parses the JSON printed for -getProperty and -getItem
+        function Invoke-Evaluation([string[]]$Arguments) {
             $output = @(& dotnet msbuild $ProjectPath -nologo -v:q @Arguments 2>$null)
-        }
-        finally {
-            $ErrorActionPreference = $previousPreference
+
+            # Warnings can be printed before the JSON, so skip to where it starts. No JSON means the evaluation failed.
+            $start = [array]::IndexOf($output, '{')
+            if ($start -lt 0) {
+                return $null
+            }
+
+            return ($output[$start..($output.Count - 1)] -join "`n") | ConvertFrom-Json
         }
 
-        $start = [array]::IndexOf($output, '{')
-        if ($start -lt 0) {
-            return $null
+        # Without a target framework, to get the list of them (empty for single targeting projects, where this is enough)
+        $outer = Invoke-Evaluation @('-getProperty:TargetFrameworks', '-getItem:ProjectReference')
+        if ($null -eq $outer) {
+            Write-Warning "Could not evaluate '$ProjectPath', its project references won't be added to the solution."
+            return
         }
 
-        return ($output[$start..($output.Count - 1)] -join "`n") | ConvertFrom-Json
+        # Then once per target framework, to also get the references conditioned on it
+        $references = @($outer.Items.ProjectReference)
+        foreach ($framework in @($outer.Properties.TargetFrameworks -split ';' | Where-Object { $_ -ne '' })) {
+            $inner = Invoke-Evaluation @("-p:TargetFramework=$framework", '-getItem:ProjectReference')
+            if ($null -ne $inner) {
+                $references += @($inner.Items.ProjectReference)
+            }
+        }
+
+        # Shared projects are imported rather than built, so they're not added as referenced projects
+        $references | Where-Object { $_.FullPath -and $_.FullPath -notlike '*.shproj' } | ForEach-Object { $_.FullPath }
     }
 
-    $outer = Invoke-Evaluation @('-getProperty:TargetFrameworks', '-getItem:ProjectReference')
-    if ($null -eq $outer) {
-        Write-Warning "Could not evaluate '$ProjectPath', its project references won't be added to the solution."
-        return @()
-    }
+    # A runspace pool is used to run in parallel, as Windows PowerShell has no 'ForEach-Object -Parallel'
+    $pool = [runspacefactory]::CreateRunspacePool(1, [Environment]::ProcessorCount)
+    $pool.Open()
 
-    $references = @($outer.Items.ProjectReference)
-    foreach ($framework in @($outer.Properties.TargetFrameworks -split ';' | Where-Object { $_ -ne '' })) {
-        $inner = Invoke-Evaluation @("-p:TargetFramework=$framework", '-getItem:ProjectReference')
-        if ($null -ne $inner) {
-            $references += @($inner.Items.ProjectReference)
+    try {
+        # Start all evaluations first, the pool queues the ones exceeding its size
+        $evaluations = @(foreach ($entry in $Entries) {
+            $shell = [powershell]::Create().AddScript($evaluate).AddArgument($entry.Path).AddArgument($PWD.ProviderPath)
+            $shell.RunspacePool = $pool
+
+            [pscustomobject]@{ Entry = $entry; Shell = $shell; Invocation = $shell.BeginInvoke() }
+        })
+
+        foreach ($evaluation in $evaluations) {
+            # Waits for this evaluation to complete
+            $references = @($evaluation.Shell.EndInvoke($evaluation.Invocation))
+
+            # Warnings from other runspaces aren't shown, unless written again here
+            foreach ($warning in $evaluation.Shell.Streams.Warning) {
+                Write-Warning $warning.Message
+            }
+
+            $evaluation.Shell.Dispose()
+
+            [pscustomobject]@{ Entry = $evaluation.Entry; References = $references }
         }
     }
-
-    return @($references | Where-Object { $_.FullPath -and $_.FullPath -notlike '*.shproj' } | ForEach-Object { $_.FullPath })
+    finally {
+        $pool.Dispose()
+    }
 }
 
 # Add the projects referenced (directly or not) by the included ones, like the solution is expected to have
 # them to edit and debug them. Referenced projects of Windows projects are mapped to a specific platform as well.
 if ($IncludeReferencedProjects) {
-    for ($i = 0; $i -lt $entries.Count; $i++) {
-        $entry = $entries[$i]
+    $pending = @($entries)
 
-        if ($entry.Path -notlike '*.csproj') {
-            continue
-        }
+    # Each iteration evaluates the projects added by the previous one, until no new references are found
+    while ($pending.Count -gt 0) {
+        $added = @()
 
-        foreach ($reference in (Get-ReferencedProjects $entry.Path)) {
-            $referencePath = Resolve-FullPath $reference
+        foreach ($result in (Get-ReferencedProjects @($pending | Where-Object { $_.Path -like '*.csproj' }))) {
+            foreach ($reference in $result.References) {
+                $referencePath = Resolve-FullPath $reference
 
-            if ((Test-Path -LiteralPath $referencePath -PathType Leaf) -and $seen.Add($referencePath)) {
-                $entries.Add([pscustomobject]@{
-                    Path = $referencePath
-                    Folder = Get-SolutionFolder $referencePath
-                    PlatformSpecific = $entry.PlatformSpecific
-                    Deployable = $false
-                })
+                # '$seen.Add' returns false for projects already in the solution
+                if ((Test-Path -LiteralPath $referencePath -PathType Leaf) -and $seen.Add($referencePath)) {
+                    $added += [pscustomobject]@{
+                        Path = $referencePath
+                        Folder = Get-SolutionFolder $referencePath
+                        PlatformSpecific = $result.Entry.PlatformSpecific
+                        Deployable = $false
+                    }
+                }
             }
         }
+
+        foreach ($entry in $added) {
+            $entries.Add($entry)
+        }
+
+        $pending = $added
     }
 }
 

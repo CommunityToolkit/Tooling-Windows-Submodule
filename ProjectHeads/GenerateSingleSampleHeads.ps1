@@ -22,7 +22,8 @@
     Print the contents of the generated solution file.
 
 .PARAMETER IncludeReferencedProjects
-    Also add the projects referenced by the component's projects to the solution. This is slow, as every project has to be evaluated with MSBuild.
+    Also add the projects referenced by the component's projects (such as other components) to the solution, which Visual Studio needs to restore it.
+    Enabled by default. Every project has to be evaluated with MSBuild for this, pass -IncludeReferencedProjects:$false to skip it.
 
 .PARAMETER Launch
     Specifies whether to open the solution after generation (Windows only). Default is $true.
@@ -51,7 +52,7 @@ Param (
     [Parameter(HelpMessage = "Print the contents of the generated solution file.")]
     [switch]$UseDiagnostics = $false,
 
-    [switch]$IncludeReferencedProjects = $false,
+    [switch]$IncludeReferencedProjects = $true,
 
     [bool]$Launch = $true
 )

@@ -20,7 +20,7 @@ Solutions are generated as `.slnx` files by PowerShell scripts, there is no need
 - `GenerateSingleSolution.ps1` (usually run through a component's `OpenSolution.bat`) generates the sample heads and a solution for a single component.
 - `GenerateAllSolution.ps1` generates `CommunityToolkit.AllComponents.slnx`, with all components and the all-up sample app heads.
 
-Both use `GenerateSolutionFile.ps1` to write the solution file. Generated solutions are opened in Visual Studio automatically on Windows, pass `-Launch $false` to avoid that. Pass `-IncludeReferencedProjects` to also add the projects referenced by the included projects (such as other components) to the solution; this is slow, as it needs to evaluate every project with MSBuild. Opening `.slnx` files requires Visual Studio 2022 17.13 or later, or the .NET 9 SDK (or later) to build from the command line.
+Both use `GenerateSolutionFile.ps1` to write the solution file. Generated solutions are opened in Visual Studio automatically on Windows, pass `-Launch $false` to avoid that. Single component solutions also include the projects referenced by the component's projects (such as other components), as Visual Studio needs them to restore the solution; pass `-IncludeReferencedProjects:$false` to skip this. `GenerateAllSolution.ps1` only does it when passing `-IncludeReferencedProjects`. Adding referenced projects evaluates every project with MSBuild, which takes a little while. Opening `.slnx` files requires Visual Studio 2022 17.13 or later, or the .NET 9 SDK (or later) to build from the command line.
 
 ## 📄 Code of Conduct
 
