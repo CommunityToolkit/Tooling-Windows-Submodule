@@ -313,6 +313,12 @@ try {
             $writer.WriteStartElement('Project')
             $writer.WriteAttributeString('Path', (Get-RelativePath $outputDirectory $entry.Path))
 
+            # Set the SDK-style C# project type. Component projects import the SDK from the tooling props, so Visual Studio
+            # can't detect it from their XML, and would otherwise load them in the legacy project system.
+            if ($entry.Path -like '*.csproj') {
+                $writer.WriteAttributeString('Type', '9A19103F-16F7-4668-BE54-9A1E7A4F7556')
+            }
+
             if ($entry.PlatformSpecific) {
                 foreach ($platform in $solutionPlatforms.Keys) {
                     $writer.WriteStartElement('Platform')
