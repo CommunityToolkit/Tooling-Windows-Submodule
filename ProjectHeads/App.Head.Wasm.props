@@ -1,7 +1,12 @@
 <Project>
   <PropertyGroup>
     <OutputType>Exe</OutputType>
-    <TargetFramework>$(WasmHeadTargetFramework.Split(';')[0])</TargetFramework>
+    <!--
+      This has to be 'TargetFrameworks', even with a single target framework. Uno.Sdk moves a singular 'TargetFramework' there on its own, but
+      only in its targets, which Visual Studio doesn't pick up: the single component head then fails to restore (empty 'TargetFrameworkMoniker'),
+      and the all components head restores as 'net10.0' (added by EnabledTargetFrameworks.props). Command line builds work either way.
+    -->
+    <TargetFrameworks>$(WasmHeadTargetFramework.Split(';')[0])</TargetFrameworks>
   </PropertyGroup>
 
   <Import Project="$(MSBuildThisFileDirectory)\App.Head.Uno.props" />
